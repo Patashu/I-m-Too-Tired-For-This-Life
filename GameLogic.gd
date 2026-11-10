@@ -112,6 +112,7 @@ enum Tiles {
 	Win,
 	StoneBlock,
 	Corpse,
+	ChronalFragment,
 }
 
 # information about the level
@@ -1091,6 +1092,7 @@ func make_actors() -> void:
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.CRYSTAL, Strength.LIGHT, false);
+	extract_actors(Tiles.ChronalFragment, Actor.Name.ChronalFragment, Heaviness.IRON, Strength.WOODEN, false);
 
 func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
 	var old_player = player;

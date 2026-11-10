@@ -48,6 +48,7 @@ enum Name {
 	Goal,
 	StoneBlock,
 	Corpse,
+	ChronalFragment,
 }
 
 func update_graphics() -> void:
@@ -78,6 +79,12 @@ func get_next_texture() -> Texture:
 				return null;
 			else:
 				return preload("res://assets/wonder_block.png");
+				
+		Name.ChronalFragment:
+			if broken:
+				return null;
+			else:
+				return preload("res://assets/white_block.png");
 	
 	return null;
 
