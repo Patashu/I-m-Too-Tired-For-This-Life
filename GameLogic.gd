@@ -1365,8 +1365,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 				if (player.hp <= 0):
 					# kill the current player
 					set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
-					# TODO: have to keep properties like this in sync .
-					player.strength = Strength.WOODEN;
 					# make a new player
 					make_player(player.pos, player.layer, Chrono.MOVE);
 		
@@ -1608,6 +1606,13 @@ is_retro: bool = false, _retro_old_value = null) -> void:
 	
 	if (prop == "broken" and value and actor == player):
 		add_to_animation_server(actor, [Anim.sfx, "ouch"]);
+		
+	if (prop == "actorname"):
+		#TODO: better way to keep these in sync with starting values?
+		if (value == Actor.Name.Player):
+			actor.strength = Strength.LIGHT;
+		elif (value == Actor.Name.Corpse):
+			actor.strength = Strength.WOODEN;
 	
 	add_undo_event([Undo.set_actor_var, actor, prop, old_value, value], chrono_for_maybe_green_actor(actor, chrono));
 	
