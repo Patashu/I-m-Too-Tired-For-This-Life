@@ -1090,7 +1090,7 @@ func make_actors() -> void:
 	
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
+	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.CRYSTAL, Strength.LIGHT, false);
 
 func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
 	var old_player = player;
@@ -1098,7 +1098,7 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.hp = 3;
 	player.hp_max = 3;
 	player.facing_dir = Vector2.UP;
-	player.heaviness = Heaviness.IRON;
+	player.heaviness = Heaviness.CRYSTAL;
 	player.strength = Strength.LIGHT;
 	player.update_graphics();
 	if (chrono == Chrono.MOVE):
@@ -1607,12 +1607,12 @@ is_retro: bool = false, _retro_old_value = null) -> void:
 	if (prop == "broken" and value and actor == player):
 		add_to_animation_server(actor, [Anim.sfx, "ouch"]);
 		
-	if (prop == "actorname"):
+	#if (prop == "actorname"):
 		#TODO: better way to keep these in sync with starting values?
-		if (value == Actor.Name.Player):
-			actor.strength = Strength.LIGHT;
-		elif (value == Actor.Name.Corpse):
-			actor.strength = Strength.WOODEN;
+#		if (value == Actor.Name.Player):
+#			actor.strength = Strength.LIGHT;
+#		elif (value == Actor.Name.Corpse):
+#			actor.strength = Strength.WOODEN;
 	
 	add_undo_event([Undo.set_actor_var, actor, prop, old_value, value], chrono_for_maybe_green_actor(actor, chrono));
 	
