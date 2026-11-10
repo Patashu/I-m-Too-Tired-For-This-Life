@@ -453,7 +453,7 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Goal: If a turn ends and any Player is on any Goal: You win."
 		Tiles.StoneBlock:
 			text = "Stone Block: An ordinary Sokoban block."
-		Tiles.WCorpse:
+		Tiles.Corpse:
 			text = "Corpse: Shh. This Malas is just sleeping. (TODO: Properties)"
 	return text;
 	
