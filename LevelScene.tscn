@@ -1,0 +1,353 @@
+[gd_scene load_steps=15 format=2]
+
+[ext_resource path="res://DefaultTiles.tres" type="TileSet" id=1]
+[ext_resource path="res://DefaultTheme.tres" type="Theme" id=2]
+[ext_resource path="res://GameLogic.gd" type="Script" id=3]
+[ext_resource path="res://standardfont.tres" type="DynamicFont" id=4]
+[ext_resource path="res://LevelScene.gd" type="Script" id=5]
+[ext_resource path="res://assets/star.png" type="Texture" id=7]
+[ext_resource path="res://assets/tutorial_arrows/DownArrow.tres" type="Texture" id=8]
+[ext_resource path="res://assets/tutorial_arrows/LeftArrow.tres" type="Texture" id=9]
+[ext_resource path="res://assets/tutorial_arrows/RightArrow.tres" type="Texture" id=10]
+[ext_resource path="res://FadeIn.gd" type="Script" id=11]
+[ext_resource path="res://Shade.gd" type="Script" id=36]
+[ext_resource path="res://assets/checkerboard.png" type="Texture" id=37]
+[ext_resource path="res://StarSprite.gd" type="Script" id=38]
+[ext_resource path="res://OutlinedLabel.gd" type="Script" id=40]
+
+[node name="LevelScene" type="Node2D"]
+script = ExtResource( 5 )
+
+[node name="Checkerboard" type="TextureRect" parent="."]
+visible = false
+margin_right = 223.0
+margin_bottom = 174.0
+texture = ExtResource( 37 )
+stretch_mode = 2
+
+[node name="UnderTerrainFolder" type="Node2D" parent="."]
+
+[node name="LevelFolder" type="Node2D" parent="."]
+
+[node name="TerrainMap" type="TileMap" parent="LevelFolder"]
+tile_set = ExtResource( 1 )
+cell_size = Vector2( 16, 16 )
+format = 1
+tile_data = PoolIntArray( 65537, 1, 524290, 65538, 1, 196614, 65539, 1, 196615, 65540, 11, 0, 65541, 1, 196613, 65542, 1, 196614, 65543, 1, 524292, 131073, 1, 262145, 131076, 10, 0, 131079, 1, 262145, 196609, 1, 262145, 196615, 1, 262145, 262145, 1, 262145, 262151, 1, 262145, 327681, 1, 262145, 327687, 1, 262145, 393217, 1, 262145, 393219, 2, 0, 393221, 5, 0, 393223, 1, 262145, 458753, 1, 655362, 458754, 1, 196614, 458755, 1, 196614, 458756, 1, 196614, 458757, 1, 196614, 458758, 1, 196614, 458759, 1, 655364 )
+
+[node name="UnderActorsParticles" type="Node2D" parent="."]
+
+[node name="ActorsFolder" type="Node2D" parent="."]
+
+[node name="OverActorsParticles" type="Node2D" parent="."]
+
+[node name="GameLogic" type="Node" parent="."]
+script = ExtResource( 3 )
+
+[node name="Shade" type="Node2D" parent="."]
+script = ExtResource( 36 )
+
+[node name="LevelLabel" type="Label" parent="."]
+margin_left = 19.0
+margin_right = 512.0
+margin_bottom = 14.0
+theme = ExtResource( 2 )
+text = "Level 01 - Blah Blah Blah"
+valign = 1
+
+[node name="LevelStar" type="Sprite" parent="."]
+modulate = Color( 1, 1, 1, 0 )
+texture = ExtResource( 7 )
+centered = false
+script = ExtResource( 38 )
+
+[node name="ReplayButtons" type="Node2D" parent="."]
+visible = false
+
+[node name="ReplayTurn" type="Node2D" parent="ReplayButtons"]
+
+[node name="PrevTurnButton" type="Button" parent="ReplayButtons/ReplayTurn"]
+margin_left = 141.0
+margin_top = 263.0
+margin_right = 164.0
+margin_bottom = 286.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="ReplayButtons/ReplayTurn/PrevTurnButton"]
+margin_left = 10.0
+margin_top = 5.0
+margin_right = 14.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = "<"
+
+[node name="PauseButton" type="Button" parent="ReplayButtons/ReplayTurn"]
+margin_left = 168.0
+margin_top = 263.0
+margin_right = 191.0
+margin_bottom = 286.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="ReplayButtons/ReplayTurn/PauseButton"]
+margin_left = 8.0
+margin_top = 5.0
+margin_right = 16.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = "||"
+
+[node name="NextTurnButton" type="Button" parent="ReplayButtons/ReplayTurn"]
+margin_left = 195.0
+margin_top = 263.0
+margin_right = 218.0
+margin_bottom = 286.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="ReplayButtons/ReplayTurn/NextTurnButton"]
+margin_left = 10.0
+margin_top = 5.0
+margin_right = 14.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = ">"
+
+[node name="ReplayTurnLabel" type="Label" parent="ReplayButtons/ReplayTurn"]
+margin_left = 141.0
+margin_top = 286.0
+margin_right = 217.0
+margin_bottom = 300.0
+theme = ExtResource( 2 )
+text = "Turn: 999/999"
+align = 1
+
+[node name="ReplayTurnSlider" type="HSlider" parent="ReplayButtons/ReplayTurn"]
+margin_left = 141.0
+margin_top = 245.0
+margin_right = 215.0
+margin_bottom = 261.0
+theme = ExtResource( 2 )
+
+[node name="ReplaySpeed" type="Node2D" parent="ReplayButtons"]
+
+[node name="ReplaySpeedLabel" type="Label" parent="ReplayButtons/ReplaySpeed"]
+margin_left = 292.0
+margin_top = 286.0
+margin_right = 368.0
+margin_bottom = 300.0
+theme = ExtResource( 2 )
+text = "Speed: 0.50s"
+align = 1
+
+[node name="ReplaySpeedSlider" type="HSlider" parent="ReplayButtons/ReplaySpeed"]
+margin_left = 289.0
+margin_top = 245.0
+margin_right = 363.0
+margin_bottom = 261.0
+theme = ExtResource( 2 )
+value = 80.0
+
+[node name="F9Button" type="Button" parent="ReplayButtons/ReplaySpeed"]
+margin_left = 294.0
+margin_top = 263.0
+margin_right = 317.0
+margin_bottom = 286.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="ReplayButtons/ReplaySpeed/F9Button"]
+margin_left = 8.0
+margin_top = 5.0
+margin_right = 16.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = "<<"
+
+[node name="F10Button" type="Button" parent="ReplayButtons/ReplaySpeed"]
+margin_left = 337.0
+margin_top = 263.0
+margin_right = 360.0
+margin_bottom = 286.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="ReplayButtons/ReplaySpeed/F10Button"]
+margin_left = 8.0
+margin_top = 5.0
+margin_right = 16.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = ">>"
+
+[node name="VirtualButtons" type="Node2D" parent="."]
+
+[node name="Verbs" type="Node2D" parent="VirtualButtons"]
+
+[node name="MetaUndoButton" type="Button" parent="VirtualButtons/Verbs"]
+margin_left = 7.0
+margin_top = 273.0
+margin_right = 30.0
+margin_bottom = 296.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="VirtualButtons/Verbs/MetaUndoButton"]
+margin_left = 8.0
+margin_top = 6.0
+margin_right = 15.0
+margin_bottom = 17.0
+custom_constants/shadow_offset_x = 0
+text = "Z"
+
+[node name="MetaRedoButton" type="Button" parent="VirtualButtons/Verbs"]
+visible = false
+margin_left = 7.0
+margin_top = 248.0
+margin_right = 30.0
+margin_bottom = 271.0
+theme = ExtResource( 2 )
+text = "Y"
+
+[node name="MetaRedoLabel" type="Label" parent="VirtualButtons/Verbs/MetaRedoButton"]
+margin_left = 28.0
+margin_top = 6.0
+margin_right = 58.0
+margin_bottom = 17.0
+text = "Redo"
+
+[node name="Label" type="Label" parent="VirtualButtons/Verbs/MetaRedoButton"]
+margin_left = 8.0
+margin_top = 6.0
+margin_right = 16.0
+margin_bottom = 17.0
+custom_constants/shadow_offset_x = 0
+text = "Y"
+
+[node name="Dirs" type="Node2D" parent="VirtualButtons"]
+
+[node name="LeftButton" type="Button" parent="VirtualButtons/Dirs"]
+margin_left = 406.0
+margin_top = 273.0
+margin_right = 429.0
+margin_bottom = 296.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="VirtualButtons/Dirs/LeftButton"]
+margin_left = 10.0
+margin_top = 5.0
+margin_right = 14.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = "<"
+
+[node name="DownButton" type="Button" parent="VirtualButtons/Dirs"]
+margin_left = 434.0
+margin_top = 273.0
+margin_right = 457.0
+margin_bottom = 296.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="VirtualButtons/Dirs/DownButton"]
+margin_left = 9.0
+margin_top = 5.0
+margin_right = 49.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = "v"
+
+[node name="RightButton" type="Button" parent="VirtualButtons/Dirs"]
+margin_left = 462.0
+margin_top = 273.0
+margin_right = 485.0
+margin_bottom = 296.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="VirtualButtons/Dirs/RightButton"]
+margin_left = 10.0
+margin_top = 5.0
+margin_right = 50.0
+margin_bottom = 16.0
+custom_constants/shadow_offset_x = 0
+text = ">"
+
+[node name="UpButton" type="Button" parent="VirtualButtons/Dirs"]
+margin_left = 434.0
+margin_top = 245.0
+margin_right = 457.0
+margin_bottom = 268.0
+theme = ExtResource( 2 )
+
+[node name="Label" type="Label" parent="VirtualButtons/Dirs/UpButton"]
+margin_left = 9.0
+margin_top = 8.0
+margin_right = 15.0
+margin_bottom = 19.0
+custom_constants/shadow_offset_x = 0
+text = "^"
+
+[node name="Others" type="Node2D" parent="VirtualButtons"]
+
+[node name="EnterButton" type="Button" parent="VirtualButtons/Others"]
+margin_left = 234.0
+margin_top = 256.0
+margin_right = 277.0
+margin_bottom = 271.0
+theme = ExtResource( 2 )
+text = "Enter"
+
+[node name="DownArrow" type="Sprite" parent="."]
+visible = false
+position = Vector2( -48, -48 )
+texture = ExtResource( 8 )
+centered = false
+
+[node name="LeftArrow" type="Sprite" parent="."]
+visible = false
+position = Vector2( -48, -48 )
+texture = ExtResource( 9 )
+centered = false
+
+[node name="RightArrow" type="Sprite" parent="."]
+visible = false
+position = Vector2( -48, -48 )
+texture = ExtResource( 10 )
+centered = false
+
+[node name="WinLabel" type="Node2D" parent="."]
+visible = false
+script = ExtResource( 40 )
+
+[node name="MetaInfoLabel" type="Label" parent="."]
+margin_right = 511.0
+margin_bottom = 34.0
+theme = ExtResource( 2 )
+text = "History
+Iteration
+Inputs"
+align = 2
+
+[node name="ResimInfoLabel" type="RichTextLabel" parent="."]
+visible = false
+margin_top = 1.0
+margin_right = 511.0
+margin_bottom = 59.0
+theme = ExtResource( 2 )
+custom_colors/default_color = Color( 1, 0.498039, 0, 1 )
+custom_colors/font_color_shadow = Color( 0.0980392, 0.00392157, 0.101961, 1 )
+custom_fonts/normal_font = ExtResource( 4 )
+bbcode_enabled = true
+bbcode_text = "Resimulating: 1000000/1000000
+Current Depth: 1"
+text = "Resimulating: 1000000/1000000
+Current Depth: 1"
+
+[node name="FadeIn" type="ColorRect" parent="."]
+visible = false
+margin_right = 512.0
+margin_bottom = 300.0
+color = Color( 0.145098, 0.152941, 0.164706, 1 )
+script = ExtResource( 11 )
+
+[node name="MenuButton" type="Button" parent="."]
+margin_left = 226.0
+margin_top = 284.0
+margin_right = 286.0
+margin_bottom = 299.0
+theme = ExtResource( 2 )
+text = "Menu (Esc)"
