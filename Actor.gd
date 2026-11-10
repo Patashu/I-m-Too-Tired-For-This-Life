@@ -12,11 +12,12 @@ var strength : int = 0
 var heaviness : int = 0
 var durability : int = 0
 var is_character : bool = false
-var door_depth: int = 0
+var hp: int = 0
+var hp_max: int = 0;
 # sparkles
 var sparkle_timer : float = 0.0;
 var sparkle_timer_max : float = 1.2;
-# splice flower ripple
+# ripple
 var ripple = null;
 var ripple_timer : float = 0.0;
 var ripple_timer_max : float = 2.0;
@@ -47,9 +48,7 @@ enum Name {
 	Player,
 	Goal,
 	StoneBlock,
-	WonderBlock,
-	WhiteBlock,
-	DepthDoor,
+	Corpse,
 }
 
 func update_graphics() -> void:
@@ -75,23 +74,11 @@ func get_next_texture() -> Texture:
 			else:
 				return preload("res://assets/stone_block.png");
 				
-		Name.WonderBlock:
+		Name.Corpse:
 			if broken:
 				return null;
 			else:
 				return preload("res://assets/wonder_block.png");
-				
-		Name.WhiteBlock:
-			if broken:
-				return null;
-			else:
-				return preload("res://assets/white_block.png");
-				
-				
-		Name.DepthDoor:
-			hframes = 14;
-			vframes = 1;
-			return preload("res://assets/depth_door_spritesheet.png");
 	
 	return null;
 
@@ -148,48 +135,34 @@ func phases_into_actors() -> bool:
 func afterimage() -> void:
 	gamelogic.afterimage(self);
 
-func set_door_depth(door_depth: int) -> void:
-	self.door_depth = door_depth;
-	if (self.door_depth < 0):
-		self.broken = true;
-		self.frame = hframes - 1;
-	# TODO: thought bubble number
-#	thought_bubble = Sprite.new();
-#	thought_bubble.set_script(preload("res://ThoughtBubble.gd"));
-#	thought_bubble.initialize(self.time_colour, self.ticks);
-#	thought_bubble.position = Vector2(12, -12);
-#	self.add_child(thought_bubble);
-
 func _process(delta: float) -> void:
 	# sparkles
-	if (actorname == Name.WonderBlock or actorname == Name.WhiteBlock):
-		sparkle_timer += delta;
-		if (sparkle_timer >= sparkle_timer_max):
-			sparkle_timer -= sparkle_timer_max*gamelogic.rng.randf_range(0.9, 1.1);
-			# one sparkle
-			var sprite = Sprite.new();
-			sprite.set_script(preload("res://FadingSprite.gd"));
-			sprite.texture = preload("res://assets/Sparkle.png")
-			sprite.position = self.offset + Vector2(gamelogic.rng.randf_range(-6, 6), gamelogic.rng.randf_range(-6, 6));
-			sprite.frame = 0;
-			sprite.centered = true;
-			sprite.scale = Vector2(0.25, 0.25);
-			sprite.modulate = Color("FF7F00");
-			if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1 ):
-				sprite.modulate = Color("FFEBD8");
-			self.add_child(sprite)
-	
-	#splice flower ripple
-	if (ripple != null):
-		ripple_timer += delta;
-		if (ripple_timer > ripple_timer_max):
-			ripple.queue_free();
-			ripple = null;
-		else:
-			ripple.get_material().set_shader_param("height", ((ripple_timer_max-ripple_timer)/ripple_timer_max)*0.003);
-			#child.get_material().set_shader_param("color", undo_color);
-			#child.get_material().set_shader_param("mixture", 1.0);
-	
+#	if (actorname == Name.WonderBlock or actorname == Name.WhiteBlock):
+#		sparkle_timer += delta;
+#		if (sparkle_timer >= sparkle_timer_max):
+#			sparkle_timer -= sparkle_timer_max*gamelogic.rng.randf_range(0.9, 1.1);
+#			# one sparkle
+#			var sprite = Sprite.new();
+#			sprite.set_script(preload("res://FadingSprite.gd"));
+#			sprite.texture = preload("res://assets/Sparkle.png")
+#			sprite.position = self.offset + Vector2(gamelogic.rng.randf_range(-6, 6), gamelogic.rng.randf_range(-6, 6));
+#			sprite.frame = 0;
+#			sprite.centered = true;
+#			sprite.scale = Vector2(0.25, 0.25);
+#			sprite.modulate = Color("FF7F00");
+#			if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1 ):
+#				sprite.modulate = Color("FFEBD8");
+#			self.add_child(sprite)
+#
+#	#splice flower ripple
+#	if (ripple != null):
+#		ripple_timer += delta;
+#		if (ripple_timer > ripple_timer_max):
+#			ripple.queue_free();
+#			ripple = null;
+#		else:
+#			ripple.get_material().set_shader_param("height", ((ripple_timer_max-ripple_timer)/ripple_timer_max)*0.003);
+#
 	
 	#animated sprites
 	if actorname == Name.Player and hframes > 1:
@@ -212,24 +185,24 @@ func _process(delta: float) -> void:
 			animation_frame = 0;
 			frame = base_frame;
 			
-	elif actorname == Name.WonderBlock or actorname == Name.WhiteBlock:
-		if moving != Vector2.ZERO:
-			frame_timer += delta;
-			if (frame_timer > frame_timer_max):
-				frame_timer -= frame_timer_max;
-				# spawn an ice puff
-				var sprite = Sprite.new();
-				sprite.set_script(preload("res://FadingSprite.gd"));
-				sprite.texture = preload("res://assets/Sparkle.png");
-				sprite.fadeout_timer_max = 0.8;
-				sprite.velocity = (-moving*gamelogic.rng.randf_range(8, 16)).rotated(gamelogic.rng.randf_range(-0.5, 0.5));
-				sprite.position = position + Vector2(gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4), gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4));
-				sprite.centered = true;
-				sprite.scale = Vector2(0.25, 0.25);
-				sprite.modulate = Color("FF7F00");
-				if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1):
-					sprite.modulate = Color("FFEBD8");
-				gamelogic.overactorsparticles.add_child(sprite);
+#	elif actorname == Name.WonderBlock or actorname == Name.WhiteBlock:
+#		if moving != Vector2.ZERO:
+#			frame_timer += delta;
+#			if (frame_timer > frame_timer_max):
+#				frame_timer -= frame_timer_max;
+#				# spawn an ice puff
+#				var sprite = Sprite.new();
+#				sprite.set_script(preload("res://FadingSprite.gd"));
+#				sprite.texture = preload("res://assets/Sparkle.png");
+#				sprite.fadeout_timer_max = 0.8;
+#				sprite.velocity = (-moving*gamelogic.rng.randf_range(8, 16)).rotated(gamelogic.rng.randf_range(-0.5, 0.5));
+#				sprite.position = position + Vector2(gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4), gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4));
+#				sprite.centered = true;
+#				sprite.scale = Vector2(0.25, 0.25);
+#				sprite.modulate = Color("FF7F00");
+#				if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1):
+#					sprite.modulate = Color("FFEBD8");
+#				gamelogic.overactorsparticles.add_child(sprite);
 	elif actorname == Name.StoneBlock:
 		if moving != Vector2.ZERO:
 			frame_timer += delta;
@@ -384,162 +357,12 @@ func _process(delta: float) -> void:
 					region_rect = Rect2(16*xx, 16*0, 16, 16*(1-(animation_timer/animation_timer_max)));
 					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
 					is_done = false;
-			9: #spliceflower
-				gamelogic.play_sound("spliceflower");
-				if (animation_timer < 99): #don't make ripples while a replay is going fast
-					# particles
-					for i in range(8):
-						var sprite = Sprite.new();
-						sprite.set_script(preload("res://FadingSprite.gd"));
-						sprite.texture = preload("res://assets/SpliceFlowerTexture.tres");
-						sprite.position = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-						sprite.centered = true;
-						sprite.fadeout_timer_max = 2.0;
-						sprite.velocity = Vector2(16, 0).rotated(i*PI/4);
-						self.add_child(sprite);
-					ripple = preload("res://Ripple.tscn").instance();
-					ripple_timer = 0;
-					ripple.rect_position += Vector2(12, 12);
-					self.add_child(ripple);
-			10: #wonderchange
-				if (animation_timer < 99): #my eyes
-					gamelogic.player.visible = false;
-					if (!gamelogic.lost):
-						gamelogic.play_sound("wonderchange");
-						if (!gamelogic.tutorial_complete):
-							gamelogic.music_speaker.stop();
-							#hack fix for restarting the music if you do something strange while it's stopped
-							gamelogic.hoping_to_restart_music = true;
-					gamelogic.undo_effect_strength = 0.4;
-					gamelogic.undo_effect_per_second = gamelogic.undo_effect_strength*(1);
-					gamelogic.undo_effect_color = gamelogic.red_color;
-					var node2d = Node2D.new();
-					node2d.set_script(preload("res://CoolCircle.gd"));
-					node2d.position = self.position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					gamelogic.overactorsparticles.add_child(node2d);
-			11: #emoticon
-				var text = current_animation[1];
-				gamelogic.floating_text(text,
-				self.global_position + Vector2(gamelogic.cell_size/2, -gamelogic.cell_size/2))
-				if (text == "!"):
-					gamelogic.play_sound("surpriseblock");
-				elif (text == "?"):
-					gamelogic.play_sound("whereblock");
-			13: #new_iteration
-				visible = true;
-				if (animation_timer == 0):
-					gamelogic.afterimage(self);
-					if (fade_tween != null):
-						fade_tween.queue_free();
-					fade_tween = Tween.new();
-					self.add_child(fade_tween);
-					fade_tween.interpolate_property(self, "modulate:a", 0.0, 1.0, 0.1);
-					fade_tween.start();
-				animation_timer_max = 0.1;
-				animation_timer += delta;
-				if (animation_timer > animation_timer_max):
-					is_done = true;
-				else:
-					is_done = false;
-			14: #outside_universe
-				if (animation_timer == 0):
-					gamelogic.play_sound("theuniverse");
-				animation_timer += delta;
-				var current_depth = current_animation[1];
-				animation_timer_max = current_animation[2];
-				var turn_max = current_animation[3];
-				if (animation_timer > animation_timer_max):
-					gamelogic.update_resiminfolabel(current_depth, 0, turn_max);
-					is_done = true;
-					# don't do this if we finish animations
-					if (animation_timer < 10):
-						var a = preload("res://WebStartup.tscn").instance();
-						gamelogic.add_to_ui_stack(a);
-				else:
-					#just a straight count of frames isn't random looking enough lol
-					gamelogic.update_resiminfolabel(current_depth, int(1000000.0*((animation_timer+gamelogic.rng.randf_range(-0.005, 0.005))/animation_timer_max))-1000000, turn_max);
-					is_done = false;
-			15: #depth_door_slow
-				var was_broken = current_animation[1];
-				if ((was_broken and frame == hframes-1) or (!was_broken and frame == 0)):
-					is_done = true;
-				else:
-					is_done = false;
-					animation_timer_max = 1.0;
-					animation_timer += delta;
-					if (animation_timer >= animation_timer_max):
-						animation_timer = animation_timer_max;
-						is_done = true;
-					if (was_broken):
-						frame = clamp((animation_timer/animation_timer_max)*hframes, 0, hframes-1);
-					else:
-						frame =  clamp((1-(animation_timer/animation_timer_max))*hframes, 0, hframes-1);
-			16: #depth_door_fast
-				var was_broken = current_animation[1];
-				if (was_broken):
-					frame = hframes-1;
-				else:
-					frame = 0;
-			17: #shatter_actor
-				var overactorsparticles = gamelogic.overactorsparticles;
-				for i in range(4):
-					var sprite = Sprite.new();
-					sprite.set_script(preload("res://FadingSprite.gd"));
-					sprite.texture = self.texture;
-					sprite.position = self.position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					sprite.position.x += -6+(i%2)*12;
-					sprite.position.y += -6+floor(i/2)*12;
-					sprite.centered = true;
-					sprite.velocity = Vector2(gamelogic.rng.randf_range(6, 12), gamelogic.rng.randf_range(6, 12));
-					sprite.fadeout_timer_max = 2.0;
-					sprite.region_enabled = true;
-					sprite.region_rect = Rect2(8, 8, 8, 8);
-					if (i % 2 == 0):
-						sprite.velocity.x *= -1;
-						sprite.region_rect.position.x -= 8;
-					if (floor(i / 2) == 0):
-						sprite.velocity.y *= -1;
-						sprite.region_rect.position.y -= 8;
-					overactorsparticles.add_child(sprite);
-				gamelogic.play_sound("broken");
-				gamelogic.play_sound("crashland");
-			18: #shatter_terrain
-				var overactorsparticles = gamelogic.overactorsparticles;
-				for i in range(4):
-					var sprite = Sprite.new();
-					sprite.set_script(preload("res://FadingSprite.gd"));
-					sprite.texture = gamelogic.terrainmap.tile_set.tile_get_texture(current_animation[2]);
-					sprite.position = current_animation[1] + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					sprite.position.x += -6+(i%2)*12;
-					sprite.position.y += -6+floor(i/2)*12;
-					sprite.centered = true;
-					sprite.velocity = Vector2(gamelogic.rng.randf_range(12, 24), gamelogic.rng.randf_range(12, 24));
-					sprite.fadeout_timer_max = 1.0;
-					sprite.region_enabled = true;
-					sprite.region_rect = Rect2(8, 8, 8, 8);
-					if (i % 2 == 0):
-						sprite.velocity.x *= -1;
-						sprite.region_rect.position.x -= 8;
-					if (floor(i / 2) == 0):
-						sprite.velocity.y *= -1;
-						sprite.region_rect.position.y -= 8;
-					overactorsparticles.add_child(sprite);
-				gamelogic.play_sound("ouch");
-			19: #fall
-				gamelogic.play_sound("crashland");
-				for i in range(10):
-					var sprite = Sprite.new();
-					sprite.set_script(preload("res://FadingSprite.gd"));
-					sprite.texture = preload("res://assets/dust.png")
-					sprite.hframes = 8;
-					sprite.vframes = 1;
-					sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
-					sprite.fadeout_timer_max = 0.4;
-					sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
-					sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					sprite.centered = true;
-					sprite.modulate = Color("FFEBD8");
-					gamelogic.overactorsparticles.add_child(sprite);
+			9: #change_hp
+				is_done = true; #TODO
+			10: #death
+				is_done = true; #TODO
+			11: #rebirth
+				is_done = true; #TODO
 		if (is_done):
 			animations.pop_front();
 			animation_timer = 0;

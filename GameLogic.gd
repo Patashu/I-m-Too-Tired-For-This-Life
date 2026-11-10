@@ -13,7 +13,6 @@ onready var levellabel : Label = levelscene.get_node("LevelLabel");
 onready var levelstar : Sprite = levelscene.get_node("LevelStar");
 onready var winlabel : Node2D = levelscene.get_node("WinLabel");
 onready var metainfolabel : Label = levelscene.get_node("MetaInfoLabel");
-onready var resiminfolabel : RichTextLabel = levelscene.get_node("ResimInfoLabel");
 onready var downarrow : Sprite = levelscene.get_node("DownArrow");
 onready var leftarrow : Sprite = levelscene.get_node("LeftArrow");
 onready var rightarrow : Sprite = levelscene.get_node("RightArrow");
@@ -78,11 +77,7 @@ enum Undo {
 	animation_substep, #2
 	change_terrain, #3
 	sfx, #4
-	history_add1, #5
-	history_removed_these, #6
-	iteration, #7
-	remember_terrain_change, #8
-	forget_terrain_changes, #9
+	make_actor, #5
 }
 
 # and same for animations
@@ -96,17 +91,9 @@ enum Anim {
 	stall, #6
 	intro, #7
 	outro, #8
-	spliceflower, #9
-	wonderchange, #10
-	emoticon, #11
-	resim_values, #12
-	new_iteration, #13
-	outside_universe, #14
-	depth_door_slow, #15
-	depth_door_fast, #16
-	shatter_actor, #17
-	shatter_terrain, #18
-	fall, #19
+	change_hp, #9
+	death, #10
+	respawn, #11
 }
 
 enum Greenness {
@@ -124,25 +111,7 @@ enum Tiles {
 	Player,
 	Win,
 	StoneBlock,
-	WonderBlock,
-	OneWayWest,
-	OneWaySouth,
-	OneWayNorth,
-	OneWayEast,
-	SpliceFlower,
-	DepthDoor,
-	NoPlayer,
-	NoStone,
-	NoWonder,
-	CrateGoal,
-	Spikes,
-	OrangeSpikes,
-	WhiteBlock,
-	NoWhite,
-	Hole,
-	FloorboardsBlue,
-	FloorboardsWhite,
-	FloorboardsOrange,
+	Corpse,
 }
 
 # information about the level
@@ -175,29 +144,6 @@ var goals : Array = []
 # only one undo buffer in this game :) hooray :)
 var meta_turn : int = 0;
 var meta_undo_buffer : Array = [];
-# history!
-var history_moves : String = "";
-var tutorial_complete : bool = false;
-var current_depth : int = 0;
-var is_resimulating : bool = false;
-var resimulation_turn : int = 0;
-var total_iterations : int = 0;
-var door_depths : String = "";
-var terrain_changes : Array = [];
-# anim resim
-var ANIM_turn : int = 0;
-var ANIM_turnmax : int = 0;
-var ANIM_depth : int = 0;
-# lore!
-var lore2_shown : bool = false;
-var lore3_shown : bool = false;
-# additional information about what happened during a move
-var TEMP_wonderchanged : bool = false;
-var TEMP_didpush : bool = false;
-var TEMP_stumbled : bool = false;
-var TEMP_steppedonspliceflower : bool = false;
-# and another hack fix
-var hoping_to_restart_music : bool = false;
 
 # for afterimages
 var afterimage_server : Dictionary = {}
@@ -242,6 +188,7 @@ var black_color : Color = Color("19011A");
 var ui_stack : Array = [];
 var ready_done : bool = false;
 var using_controller : bool = false;
+var hoping_to_restart_music : bool = false;
 
 #UI defaults
 var win_label_default_y : float = 113.0;
@@ -288,7 +235,7 @@ var chapter_standard_starting_levels : Array = [];
 var chapter_advanced_starting_levels : Array = [];
 var chapter_standard_unlock_requirements : Array = [];
 var chapter_advanced_unlock_requirements : Array = [];
-var save_file_string : String = "user://fwc.sav";
+var save_file_string : String = "user://ittftl.sav";
 
 var is_web : bool = false;
 
@@ -414,7 +361,7 @@ func setup_gui_holder() -> void:
 	GuiHolder = CanvasLayer.new();
 	GuiHolder.name = "GuiHolder";
 	get_parent().get_parent().add_child(GuiHolder);
-	var ui_elements = [levelstar, levellabel, replaybuttons, virtualbuttons, winlabel, metainfolabel, resiminfolabel, menubutton];
+	var ui_elements = [levelstar, levellabel, replaybuttons, virtualbuttons, winlabel, metainfolabel, menubutton];
 	for ui_element in ui_elements:
 		ui_element.get_parent().remove_child(ui_element);
 		GuiHolder.add_child(ui_element);
@@ -975,11 +922,6 @@ func refresh_puzzles_completed() -> void:
 		else:
 			specific_puzzles_completed.push_back(false);
 
-var has_spikes : bool = false;
-var has_crate_goals : bool = false;
-var has_holes : bool = false;
-var has_floorboards : bool = false;
-
 func ready_map() -> void:
 	won = false;
 	end_lose();
@@ -1001,22 +943,6 @@ func ready_map() -> void:
 	meta_turn = 0;
 	meta_undo_buffer.clear();
 	
-	history_moves = "";
-	current_depth = 0;
-	total_iterations = 0;
-	is_resimulating = false;
-	resimulation_turn = 0;
-	terrain_changes.clear();
-	
-	ANIM_depth = 0;
-	ANIM_turn = 0;
-	ANIM_turnmax = 0;
-	resiminfolabel.visible = false;
-	TEMP_didpush = false;
-	TEMP_stumbled = false;
-	TEMP_wonderchanged = false;
-	TEMP_steppedonspliceflower = false;
-	
 	user_replay = "";
 	meta_redo_inputs = "";
 	preserving_meta_redo_inputs = false;
@@ -1031,7 +957,6 @@ func ready_map() -> void:
 			authors_replay = authors_replay_parts[authors_replay_parts.size()-1];
 		else:
 			authors_replay = annotated_authors_replay;
-		door_depths = level_info.door_depths;
 			
 	has_insight_level = false;
 	insight_level_scene = null;
@@ -1040,23 +965,6 @@ func ready_map() -> void:
 		if (ResourceLoader.exists(insight_path)):
 			has_insight_level = true;
 			insight_level_scene = load(insight_path);
-
-	has_crate_goals = false;
-	has_spikes = false;
-	has_holes = false;
-	has_floorboards = false;
-	
-	if (any_layer_has_this_tile(Tiles.Spikes) or any_layer_has_this_tile(Tiles.OrangeSpikes)):
-		has_spikes = true;
-	if (any_layer_has_this_tile(Tiles.CrateGoal)):
-		has_crate_goals = true;
-	if (any_layer_has_this_tile(Tiles.Hole)):
-		has_holes = true;
-	if (any_layer_has_this_tile(Tiles.FloorboardsBlue) or any_layer_has_this_tile(Tiles.FloorboardsWhite) or any_layer_has_this_tile(Tiles.FloorboardsOrange)):
-		has_floorboards = true;
-
-	if (has_floorboards):
-		floorboards_rotation();
 
 	calculate_map_size();
 	make_actors();
@@ -1178,6 +1086,8 @@ func make_actors() -> void:
 			terrain_layers[i].set_cellv(player_tile, -1);
 			var old_player_actor = player;
 			player = make_actor(Actor.Name.Player, Vector2(-99, -99), true, i);
+			player.hp = 3;
+			player.hp_max = 3;
 			player.facing_dir = Vector2.UP;
 			where_are_actors[player] = player_tile;
 			player.heaviness = Heaviness.IRON;
@@ -1197,26 +1107,7 @@ func make_actors() -> void:
 	
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.WonderBlock, Actor.Name.WonderBlock, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.WhiteBlock, Actor.Name.WhiteBlock, Heaviness.IRON, Strength.WOODEN, false);
-	# doors
-	extract_actors(Tiles.DepthDoor, Actor.Name.DepthDoor, Heaviness.SUPERHEAVY, Strength.WOODEN, false);
-
-	depth_doors();
-	
-func depth_doors() -> void:
-	if door_depths == null or door_depths == "":
-		return
-	var door_depths_array = door_depths.split(",");
-	var i = 0;
-	if (door_depths_array.size() <= 0):
-		return
-	for actor in actors:
-		if actor.actorname == Actor.Name.DepthDoor:
-			actor.set_door_depth(int(door_depths_array[i]));
-			i += 1;
-			if i >= door_depths_array.size():
-				return
+	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
 
 func find_goals() -> void:
 	var layers = get_used_cells_by_id_all_layers(Tiles.Win);
@@ -1330,9 +1221,9 @@ func prepare_audio() -> void:
 	sounds["broken"] = preload("res://sfx/broken.ogg");
 	sounds["crashland"] = preload("res://sfx/crashland.ogg");
 
-	music_tracks.append(preload("res://music/Eternal Edifice.ogg"));
-	music_info.append("Patashu - Eternal Edifice");
-	music_db.append(3.0);
+	#music_tracks.append(preload("res://music/Eternal Edifice.ogg"));
+	#music_info.append("Patashu - Eternal Edifice");
+	#music_db.append(3.0);
 	
 	for i in range (8):
 		var speaker = AudioStreamPlayer.new();
@@ -1434,24 +1325,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 	var result = move_actor_to(actor, actor.pos + dir, chrono, hypothetical, is_retro,
 	pushers_list, was_push, is_move, can_push);
 	
-	if (!hypothetical and result == Success.Yes and (actor.actorname == Actor.Name.WonderBlock or actor.actorname == Actor.Name.WhiteBlock)):
-		set_actor_var(actor, "home_pos", actor.pos, chrono);
-		if (chrono == Chrono.MOVE and actor.actorname == Actor.Name.WonderBlock):
-			TEMP_wonderchanged = true;
-			add_to_animation_server(actor, [Anim.wonderchange], true);
-			
 	if (!hypothetical and result == Success.Yes and actor.actorname == Actor.Name.Player and chrono == Chrono.MOVE):
 		var terrain = terrain_in_tile(actor.pos, actor, Chrono.MOVE);
-		if terrain.has(Tiles.SpliceFlower):
-			maybe_change_terrain(actor, actor.pos, terrain.find(Tiles.SpliceFlower),
-			hypothetical, Greenness.Mundane, Chrono.MOVE, -1);
-			add_to_animation_server(actor, [Anim.spliceflower]);
-			TEMP_steppedonspliceflower = true;
-			tutorial_complete = true;
-			if (!lore2_shown and !doing_replay and !in_insight_level):
-				lore2_shown = true;
-				var a = preload("res://Lore2.tscn").instance();
-				add_to_ui_stack(a);
 	return result;
 
 func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
@@ -1459,6 +1334,7 @@ is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
 	var dir = pos - actor.pos;
 	var old_pos = actor.pos;
+	# TODO: need to check how much of this v is still relevant or what to make it
 	#hack for forever wonder colour 'remembered I pushed'
 	var passed_in_was_push = was_push;
 	
@@ -1480,21 +1356,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 		add_undo_event([Undo.move, actor, dir, was_push],
 		chrono_for_maybe_green_actor(actor, chrono));
 
-		# floorboards check
-		if (actor == player and has_floorboards and chrono < Chrono.META_UNDO):
-			var old_terrain = terrain_in_tile(old_pos, actor, chrono);
-			for i in range(old_terrain.size()):
-				var tile = old_terrain[i];
-				match tile:
-					Tiles.FloorboardsBlue:
-						maybe_change_terrain(actor, old_pos, i, hypothetical, Greenness.Mundane, chrono, -1);
-					Tiles.FloorboardsWhite:
-						maybe_change_terrain(actor, old_pos, i, hypothetical, Greenness.Green, chrono, -1);
-					Tiles.FloorboardsOrange:
-						add_to_animation_server(actor, [Anim.wonderchange], true);
-						TEMP_wonderchanged = true;
-						maybe_change_terrain(actor, old_pos, i, hypothetical, Greenness.Green, chrono, -1);
-
 		#do sound effects for special moves and their undoes
 		if (was_push and is_retro):
 			pass
@@ -1503,7 +1364,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 			add_to_animation_server(actor, [Anim.sfx, "push"]);
 			# dirty hack - we would really rather have some way to send this information to their Anim.move event
 			if (pushers_list.has(player)):
-				TEMP_didpush = true;
 				player.exerting = true;
 		
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
@@ -1512,9 +1372,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 	elif (success != Success.Yes):
 		if (!hypothetical):
 			# involuntary bump sfx (want this for stumbling during resimulation
-			if (is_retro or resimulation_turn):
+			if (is_retro):
 				add_to_animation_server(actor, [Anim.sfx, "involuntarybumpother"], false);
-				TEMP_stumbled = true;
 		# bump animation always happens, I think?
 		# unlike in Entwined Time, let's try NOT adding the bump at the start
 		add_to_animation_server(actor, [Anim.bump, dir, actor.broken], false);
@@ -1529,32 +1388,16 @@ func actors_in_tile(pos: Vector2) -> Array:
 	return result;
 
 func actor_tangible(actor : Actor) -> bool:
-	if (has_floorboards):
-		var terrain_in_tile = terrain_in_tile(actor.pos, actor, Chrono.MOVE);
-		for layer in range(terrain_in_tile.size()):
-			var terrain = terrain_in_tile[layer];
-			if floorboards_dict.has(terrain):
-				return actor.terrain_layer <= layer;
 	return true;
 
 func terrain_in_tile(pos: Vector2, actor: Actor = null, chrono: int = Chrono.TIMELESS, xray: bool = false) -> Array:
 	var result = [];
 	for layer in terrain_layers:
 		result.append(layer.get_cellv(pos));
-	if (has_floorboards and !xray):
-		var found = false;
-		for i in range(result.size()):
-			if found:
-				result[i] = -99;
-			elif floorboards_dict.has(result[i]):
-				found = true;
 	return result;
 
 func chrono_for_maybe_green_actor(actor: Actor, chrono: int) -> int:
 	return chrono;
-
-func floorboards_rotation() -> void:
-	all_rotation(floorboards_ids);
 	
 func all_rotation(candidates: Array) -> void:
 	var floorboard_counts = {};
@@ -1570,13 +1413,10 @@ func all_rotation(candidates: Array) -> void:
 				else:
 					floorboard_counts[tile] = 0;
 
-var floorboards_ids = [Tiles.FloorboardsBlue, Tiles.FloorboardsWhite, Tiles.FloorboardsOrange];
-var floorboards_dict = {Tiles.FloorboardsBlue: true, Tiles.FloorboardsWhite: true, Tiles.FloorboardsOrange: true};
-
 func set_cellv_maybe_rotation(id: int, tile: Vector2, layer: int) -> void:
-	if id in floorboards_ids:
-		set_cellv_rotation(id, tile, layer, floorboards_ids);
-	else:
+	#if id in floorboards_ids:
+	#	set_cellv_rotation(id, tile, layer, floorboards_ids);
+	#else:
 		terrain_layers[layer].set_cellv(tile, id);
 
 func set_cellv_rotation(id: int, tile: Vector2, layer: int, candidates: Array) -> void:
@@ -1624,9 +1464,7 @@ chrono: int, new_tile: int, assumed_old_tile: int = -2, animation_nonce: int = -
 			# set old_tile again (I guess it'll always be -1 at this point but just to be explicit about it)
 			old_tile = terrain_layer.get_cellv(pos);
 		set_cellv_maybe_rotation(new_tile, pos, layer);
-		
-		if (chrono == Chrono.MOVE and green_terrain == Greenness.Mundane):
-			remember_terrain_change(pos, layer, old_tile, new_tile);
+
 		add_undo_event([Undo.change_terrain, actor, pos, layer, old_tile, new_tile, animation_nonce], chrono);
 		if (chrono == Chrono.MOVE and old_tile == Tiles.FloorboardsBlue or old_tile == Tiles.FloorboardsOrange or old_tile == Tiles.FloorboardsWhite):
 			add_to_animation_server(actor, [Anim.shatter_terrain, terrainmap.map_to_world(pos), old_tile, new_tile, animation_nonce]);
@@ -1634,19 +1472,6 @@ chrono: int, new_tile: int, assumed_old_tile: int = -2, animation_nonce: int = -
 			add_to_animation_server(actor, [Anim.fall]);
 		
 	return Success.Surprise;
-
-func remember_terrain_change(pos: Vector2, layer: int, old_tile: int, new_tile: int) -> void:
-	terrain_changes.append([pos, layer, old_tile, new_tile]);
-	add_undo_event([Undo.remember_terrain_change]);
-
-func forget_terrain_changes() -> void:
-	add_undo_event([Undo.forget_terrain_changes, terrain_changes.duplicate()]);
-	terrain_changes.clear();
-
-func reapply_terrain_changes() -> void:
-	for t in terrain_changes:
-		maybe_change_terrain(player, t[0], t[1], false, Greenness.Green, Chrono.MOVE, t[2], t[3]);
-	forget_terrain_changes();
 
 func no_if_true_yes_if_false(input: bool) -> int:
 	if (input):
@@ -1669,46 +1494,6 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 		match id:
 			Tiles.Wall:
 				result = Success.No;
-			Tiles.OneWaySouth:
-				result = no_if_true_yes_if_false(pos.y < actor.pos.y);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.OneWayWest:
-				result = no_if_true_yes_if_false(pos.x > actor.pos.x);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.OneWayEast:
-				result = no_if_true_yes_if_false(pos.x < actor.pos.x);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.OneWayNorth:
-				result = no_if_true_yes_if_false(pos.y > actor.pos.y);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.NoPlayer:
-				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.Player);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = black_color;
-			Tiles.NoStone:
-				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.StoneBlock);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.NoWonder:
-				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.WonderBlock);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = meta_color;
-			Tiles.NoWhite:
-				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.WhiteBlock);
-				if (result == Success.No):
-					flash_terrain = id;
-					flash_colour = black_color;
 		if result != Success.Yes:
 			return result;
 	return result;
@@ -1761,8 +1546,6 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 			# Strength Rule
 			if !strength_check(actor.strength + strength_modifier, actor_there.heaviness):
 				pushers_list.pop_back();
-				if (!is_resimulating and actor_there.actorname == Actor.Name.DepthDoor):
-					floating_text("Opens at Depth " + str(actor_there.door_depth) + "+.");
 				return Success.No;
 		var result = Success.Yes;
 
@@ -1890,12 +1673,8 @@ func finish_animations(chrono: int) -> void:
 		actor.update_graphics();
 	animation_server.clear();
 	animation_substep = 0;
-	
-	ANIM_depth = 0;
-	ANIM_turn = 0;
-	ANIM_turnmax = 0;
-	resiminfolabel.visible = false;
-	#hack for moving while universe is resimulating
+
+	#hack for moving while respawning? (might not be needed anymore)
 	player.visible = true;
 
 func adjust_meta_turn(amount: int, chrono: int) -> void:
@@ -1906,31 +1685,10 @@ func adjust_meta_turn(amount: int, chrono: int) -> void:
 		check_won(chrono);
 	else:
 		lock_goals();
-	TEMP_didpush = false;
-	TEMP_stumbled = false;
-	TEMP_wonderchanged = false;
-	TEMP_steppedonspliceflower = false;
 	
 func lock_goals() -> bool:
 	var locked = false;
-	if (has_crate_goals):
-		var crate_goals = get_used_cells_by_id_one_array(Tiles.CrateGoal);
-		for crate_goal in crate_goals:
-			# boarded crate goals don't have to be satisfied
-			if (has_floorboards):
-				if (!terrain_in_tile(crate_goal, null, Chrono.MOVE).has(Tiles.CrateGoal)):
-					continue;
-			
-			var crate_goal_satisfied = false;
-			for actor in actors:
-				if actor.pos == crate_goal and actor.actorname != Actor.Name.DepthDoor and actor_tangible(actor):
-					crate_goal_satisfied = true;
-					break;
-			if (!crate_goal_satisfied):
-				locked = true;
-				won = false;
-				break;
-	
+
 	for goal in goals:
 		if (locked):
 			goal.modulate.a = 0.5;
@@ -1954,12 +1712,12 @@ func check_won(chrono: int) -> void:
 	
 	if (!locked and on_goal):
 		won = true;
-		var just_showed_lore3 = false;
-		if (!lore3_shown and !doing_replay and !in_insight_level):
-			lore3_shown = true;
-			just_showed_lore3 = true;
-			var a = preload("res://Lore3.tscn").instance();
-			add_to_ui_stack(a);
+#		var just_showed_lore3 = false;
+#		if (!lore3_shown and !doing_replay and !in_insight_level):
+#			lore3_shown = true;
+#			just_showed_lore3 = true;
+#			var a = preload("res://Lore3.tscn").instance();
+#			add_to_ui_stack(a);
 		if (won and test_mode):
 			var level_info = terrainmap.get_node_or_null("LevelInfo");
 			if (level_info != null):
@@ -1970,8 +1728,8 @@ func check_won(chrono: int) -> void:
 					custom_string = custom_string.replace(annotated_authors_replay, level_info.level_replay);
 				floating_text("Test successful, recorded replay!");
 		if (won == true and !doing_replay):
-			if (!just_showed_lore3):
-				play_won("outrofwc");
+#			if (!just_showed_lore3):
+#				play_won("outrofwc");
 			var levels_save_data = save_file["levels"];
 			if (!levels_save_data.has(level_name)):
 				levels_save_data[level_name] = {};
@@ -2079,16 +1837,8 @@ func undo_one_event(event: Array, chrono : int) -> void:
 		Undo.animation_substep:
 			# don't need to emit a new event as meta undoing and beyond is a teleport
 			animation_substep += 1;
-		Undo.history_add1:
-			history_moves = history_moves.left(history_moves.length() - 1);
-		Undo.history_removed_these:
-			history_moves += event[1];
-		Undo.iteration:
-			total_iterations -= 1;
-		Undo.remember_terrain_change:
-			terrain_changes.pop_back();
-		Undo.forget_terrain_changes:
-			terrain_changes = event[1].duplicate();
+		Undo.make_actor:
+			pass #TODO
 
 func meta_undo_a_restart() -> bool:
 	var meta_undo_a_restart_type = 0;
@@ -2303,6 +2053,7 @@ func play_next_song() -> void:
 				#self.get_parent().add_child(now_playing);
 				now_playing.initialize(music_info[current_track]);
 	else:
+		current_track = -1; # don't crash for out of bounds music play
 		music_speaker.stop();
 
 func load_level_direct(new_level: int) -> void:
@@ -2407,193 +2158,13 @@ func character_move(dir: Vector2) -> bool:
 	if (result != Success.Yes):
 		play_sound("bump")
 	if (result != Success.No):
-		increment_history(chr);
-		if (TEMP_steppedonspliceflower):
-			splice_flower();
-		if (TEMP_wonderchanged):
-			increment_iteration();
 		adjust_meta_turn(1, Chrono.MOVE);
 	return result != Success.No;
-
-func increment_history(chr: String) -> void:
-	if (TEMP_didpush):
-		chr = chr.to_upper();
-		TEMP_didpush = false;
-	history_moves += chr;
-	add_undo_event([Undo.history_add1], Chrono.MOVE);
-	
-func truncate_history() -> void:
-	# fixing an off by one
-	resimulation_turn += 1;
-	var truncated_history = history_moves.right(resimulation_turn);
-	history_moves = history_moves.left(resimulation_turn);
-	add_undo_event([Undo.history_removed_these, truncated_history], Chrono.MOVE);
-	
-func increment_iteration() -> void:
-	#cleanup temp variables
-	TEMP_wonderchanged = false;
-	#iterations, depth, undo event
-	total_iterations += 1;
-	adjust_depth(1);
-	if (current_depth >= 16):
-		lose("Infinite loop.", true, "infloop");
-		resimulation_turn = -1; #un-fixing the off-by-one lmao
-		truncate_history();
-	# hack for the first depth entered?
-	if (current_depth == 1 and tutorial_complete):
-		update_resiminfolabel(current_depth, 0, history_moves.length())
-	add_undo_event([Undo.iteration], Chrono.MOVE);
-	if (is_resimulating):
-		#truncate history and any other cleanup
-		truncate_history();
-	# NOW we can set this to true *facepalms*
-	is_resimulating = true;
-	#move everything to home position and state
-	for actor in actors:
-		if (actor.actorname != Actor.Name.WonderBlock and actor.actorname != Actor.Name.DepthDoor and actor.actorname != Actor.Name.WhiteBlock):
-			reset_to_home(actor);
-	reapply_terrain_changes();
-	#handle resetfrag
-	#(I guess actors on opposite sides of floorboards won't see each other.)
-	#yay O(n^2)
-	for actor in actors:
-		if (actor.actorname == Actor.Name.StoneBlock):
-			for actor2 in actors:
-				if ((actor2.actorname == Actor.Name.WonderBlock || actor2.actorname == Actor.Name.WhiteBlock) and actor2.pos == actor.pos and actor_tangible(actor) == actor_tangible(actor2)):
-					set_actor_var(actor, "broken", true, Chrono.MOVE);
-					break;
-	# player resetfrags blocks
-	for actor in actors:
-		if (actor != player and player.pos == actor.pos and actor.actorname != Actor.Name.DepthDoor and actor_tangible(actor) == actor_tangible(player)):
-			add_to_animation_server(actor, [Anim.shatter_actor]);
-			set_actor_var(actor, "broken", true, Chrono.MOVE);
-	#loop through history
-	if (tutorial_complete):
-		add_to_animation_server(null, [Anim.resim_values, current_depth, 0, history_moves.length()], true);
-		add_to_animation_server(player, [Anim.new_iteration]);
-	else:
-		add_to_animation_server(player, [Anim.stall, 0.4]);
-		add_to_animation_server(player, [Anim.outside_universe, current_depth, 2.0, history_moves.length()]);
-		animation_substep(Chrono.MOVE);
-		#add_to_animation_server(player, [Anim.stall, 0.1]); # hack so webstartup has time to appear
-		add_to_animation_server(player, [Anim.intro, 2.0]);
-	animation_substep(Chrono.MOVE);
-	for h_i in range(history_moves.length()):
-		resimulation_turn = h_i;
-		add_to_animation_server(null, [Anim.resim_values, current_depth, resimulation_turn, history_moves.length()]);
-		if (player.broken):
-			truncate_history();
-			break;
-		var h = history_moves[h_i];
-		var h_lower = h.to_lower();
-		var was_push = h_lower != h;
-		var dir = char_to_dir[h_lower];
-		add_to_animation_server(player, [Anim.sfx, "step"]);
-		# fixes 'sidestep' bug I found, mimics code in character_move. should've decoupled better...
-		set_actor_var(player, "facing_dir", dir, Chrono.MOVE);
-		var success = move_actor_relative(player, dir, Chrono.MOVE,
-		false, false, [], was_push, true);
-		var now_push = TEMP_didpush;
-		TEMP_didpush = false;
-		# emoticon reactions
-		if (success != Success.Yes):
-			if (was_push):
-				add_to_animation_server(player, [Anim.emoticon, "?!"], true);
-			else:
-				add_to_animation_server(player, [Anim.emoticon, "!!"], true);
-		elif (was_push and !now_push):
-			add_to_animation_server(player, [Anim.emoticon, "?"], true);
-		elif (!was_push and now_push):
-			add_to_animation_server(player, [Anim.emoticon, "!"], true);
-		# time passes (do this after emoticon reactions for animation timing)
-		time_passes(Chrono.MOVE);
-		# splice flower interrupts
-		if (TEMP_steppedonspliceflower):
-			splice_flower();
-			break;
-		if (TEMP_wonderchanged):
-			# truncate history, halt and recurse
-			truncate_history();
-			increment_iteration();
-			break;
-	# reduce depth and exit resimulation
-	adjust_depth(-1);
-	resimulation_turn = 0;
-	is_resimulating = false;
-	add_to_animation_server(null, [Anim.resim_values, current_depth, history_moves.length(), history_moves.length()]);
-
-func splice_flower() -> void:
-	TEMP_steppedonspliceflower = false;
-	# for additional fun :)
-	if (player.broken):
-		set_actor_var(player, "broken", false, Chrono.MOVE);
-	resimulation_turn = -1; #un-fixing the off-by-one lmao
-	truncate_history();
-	forget_terrain_changes();
-	resimulation_turn = 0;
-	for actor in actors:
-		if (actor.actorname != Actor.Name.DepthDoor):
-			set_actor_var(actor, "home_pos", actor.pos, Chrono.MOVE);
-			set_actor_var(actor, "home_broken", actor.broken, Chrono.MOVE);
-
-func adjust_depth(impulse: int) -> void:
-	current_depth += impulse;
-	for actor in actors:
-		if (actor.actorname == Actor.Name.DepthDoor):
-			# positive: N is closed unless depth >= N.
-			# negative: N is open unless depth >= N.
-			if (actor.door_depth > 0):
-				set_actor_var(actor, "broken", current_depth >= actor.door_depth, Chrono.MOVE);
-			elif (actor.door_depth < 0):
-				set_actor_var(actor, "broken", current_depth < -actor.door_depth, Chrono.MOVE);
-			if (current_depth >= 1 and impulse > 0):
-				add_to_animation_server(actor, [Anim.depth_door_fast, actor.broken]);
-			elif (current_depth == 0):
-				add_to_animation_server(actor, [Anim.depth_door_slow, actor.broken]);
-
-func reset_to_home(actor: Actor) -> void:
-	set_actor_var(actor, "broken", actor.home_broken, Chrono.MOVE);
-	var dir = actor.home_pos - actor.pos;
-	if (dir != Vector2.ZERO):
-		actor.pos = actor.home_pos;
-		add_undo_event([Undo.move, actor, dir, false],
-		chrono_for_maybe_green_actor(actor, Chrono.MOVE));
-		add_to_animation_server(actor, [Anim.move, dir, false, true, false], true);
 
 var char_to_dir : Dictionary = { "w": Vector2.UP, "a": Vector2.LEFT, "s": Vector2.DOWN, "d": Vector2.RIGHT };
 
 func time_passes(chrono: int) -> void:
 	animation_substep(chrono);
-	
-	# spikes
-	if (has_spikes and chrono < Chrono.META_UNDO and !player.broken):
-		var terrain = terrain_in_tile(player.pos, player, chrono);
-		if (terrain.has(Tiles.OrangeSpikes)):
-			set_actor_var(player, "broken", true, chrono);
-			add_to_animation_server(player, [Anim.wonderchange], true);
-			TEMP_wonderchanged = true;
-		elif (terrain.has(Tiles.Spikes)):
-			set_actor_var(player, "broken", true, chrono);
-	
-	#holes
-	if (has_holes and chrono < Chrono.META_UNDO):
-		for actor in actors:
-			if (actor.broken or actor.actorname == Actor.Name.DepthDoor):
-				continue
-			var terrain = terrain_in_tile(actor.pos, actor, chrono);
-			for i in range(terrain.size()):
-				var tile = terrain[i];
-				if tile == Tiles.Hole:
-					set_actor_var(actor, "broken", true, chrono);
-					var greenness = Greenness.Mundane;
-					if (actor.actorname == Actor.Name.WonderBlock or actor.actorname == Actor.Name.WhiteBlock):
-						greenness = Greenness.Green;
-					# this should probably be generalized but no need to do it yet
-					if (actor.actorname == Actor.Name.WonderBlock):
-						TEMP_wonderchanged = true;
-						add_to_animation_server(actor, [Anim.wonderchange], true);
-					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, -1);
-					break;
 	
 func currently_fast_replay() -> bool:
 	if (!doing_replay):
@@ -2634,7 +2205,7 @@ func authors_replay() -> void:
 	update_info_labels();
 	
 func toggle_replay() -> void:
-	tutorial_complete = true;
+	#tutorial_complete = true;
 	meta_undo_a_restart_mode = false;
 	unit_test_mode = false;
 	if (doing_replay):
@@ -2848,10 +2419,7 @@ func update_info_labels() -> void:
 	
 	metaredobutton.visible = meta_redo_inputs != "";
 
-	if (tutorial_complete):
-		metainfolabel.text = "Turn: " + str(history_moves.length()) + "\nIterations: " + str(total_iterations) + "\nInputs: " + str(meta_turn);
-	else:
-		metainfolabel.text = "Turn: " + str(history_moves.length() + 1000000);
+	metainfolabel.text = "Turn: " + str(meta_turn) + "\nHP:" + str(player.hp) + "/" + str(player.hp_max);
 	
 	if (doing_replay):
 		replaybuttons.visible = true;
@@ -2903,33 +2471,7 @@ func copy_one_from_animation_server(actor: ActorBase, event: int, second_actor: 
 			return;
 
 func handle_global_animation(animation: Array) -> void:
-	if animation[0] == Anim.resim_values:
-		update_resiminfolabel(animation[1], animation[2], animation[3]);
-
-func update_resiminfolabel(depth: int, turn: int, turnmax: int) -> void:
-	ANIM_depth = depth;
-	ANIM_turn = turn;
-	ANIM_turnmax = turnmax;
-	if (!tutorial_complete):
-		ANIM_turn += 1000000;
-		ANIM_turnmax += 1000000;
-	if (ANIM_depth > 0):
-		resiminfolabel.visible = true;
-		var color = "#FF7F00";
-		if (ANIM_depth % 3 == 2):
-			color = "#FFEBD8";
-		if (ANIM_depth % 3 == 0):
-			color = "#4F67FF";
-		resiminfolabel.bbcode_text = "[center]Resimulating: " + str(ANIM_turn) + "/" + str(ANIM_turnmax) + "\n[color=" + color + "]Current Depth: " + str(ANIM_depth) + "[/color]";
-		if (tutorial_complete and !is_custom and !in_insight_level):
-			if (Input.is_action_pressed("ui_accept")):
-				resiminfolabel.bbcode_text += "\n(Skip by pressing any direction)";
-			else:
-				resiminfolabel.bbcode_text += "\n(Speed up with " + human_readable_input("ui_accept") + ")";
-		resiminfolabel.bbcode_text += "[/center]"
-	else:
-		resiminfolabel.visible = false;
-		play_sound("wonderend");
+	pass
 
 func update_animation_server(skip_globals: bool = false) -> void:
 	# don't interrupt lore
@@ -3139,7 +2681,7 @@ func gain_insight() -> void:
 			return;
 	
 	if (has_insight_level):
-		tutorial_complete = true;
+		#tutorial_complete = true;
 		end_replay(); #not sure why Unwin needs this but ET didn't?
 		if (in_insight_level):
 			in_insight_level = false;
@@ -3159,10 +2701,10 @@ func serialize_current_level() -> String:
 		return custom_string;
 	
 	# keep in sync with LevelEditor.gd serialize_current_level()
-	var result = "FWCPuzzleStart: " + level_name + " by " + level_author + "\n";
+	var result = "ITTFTLPuzzleStart: " + level_name + " by " + level_author + "\n";
 	var level_metadata = {};
 	var metadatas = ["level_name", "level_author", #"level_replay",
-	"map_x_max", "map_y_max", "door_depths"
+	"map_x_max", "map_y_max", #"door_depths"
 	];
 	for metadata in metadatas:
 		level_metadata[metadata] = self.get(metadata);
@@ -3203,7 +2745,7 @@ func serialize_current_level() -> String:
 					result += str(tile);
 			result += "\n";
 	
-	result += "FWCPuzzleEnd"
+	result += "ITTFTLPuzzleEnd"
 	level.queue_free();
 	return result.split("\n").join("`\n");
 	
@@ -3214,7 +2756,7 @@ func copy_level() -> void:
 	
 func looks_like_level(custom: String) -> bool:
 	custom = custom.strip_edges();
-	if custom.find("FWCPuzzleStart") >= 0 and custom.find("FWCPuzzleEnd") >= 0:
+	if custom.find("ITTFTLPuzzleStart") >= 0 and custom.find("ITTFTLPuzzleEnd") >= 0:
 		return true;
 	return false;
 	
@@ -3229,11 +2771,11 @@ func deserialize_custom_level(custom: String) -> Node:
 	for i in range(lines.size()):
 		lines[i] = lines[i].strip_edges();
 	
-	if (lines[0].find("FWCPuzzleStart") == -1):
-		floating_text("Assert failed: Line 1 should start FWCPuzzleStart");
+	if (lines[0].find("ITTFTLPuzzleStart") == -1):
+		floating_text("Assert failed: Line 1 should start ITTFTLPuzzleStart");
 		return null;
-	if (lines[(lines.size() - 1)] != "FWCPuzzleEnd"):
-		floating_text("Assert failed: Last line should be FWCPuzzleEnd");
+	if (lines[(lines.size() - 1)] != "ITTFTLPuzzleEnd"):
+		floating_text("Assert failed: Last line should be ITTFTLPuzzleEnd");
 		return null;
 	var json_parse_result = JSON.parse(lines[1])
 	
@@ -3249,7 +2791,8 @@ func deserialize_custom_level(custom: String) -> Node:
 		return null;
 	
 	var metadatas = ["level_name", "level_author", "level_replay",
-	"map_x_max", "map_y_max", "target_sky", "layers", "door_depths"];
+	"map_x_max", "map_y_max", "target_sky", "layers", #"door_depths"
+	];
 	
 	for metadata in metadatas:
 		if (!result.has(metadata)):
@@ -3296,9 +2839,9 @@ func load_custom_level(custom: String) -> void:
 	if level == null:
 		return;
 	
-	tutorial_complete = true;
-	lore2_shown = true;
-	lore3_shown = true;
+#	tutorial_complete = true;
+#	lore2_shown = true;
+#	lore3_shown = true;
 	
 	is_custom = true;
 	in_insight_level = false;
@@ -3309,7 +2852,7 @@ func load_custom_level(custom: String) -> void:
 	level_replay = level_info["level_replay"];
 	map_x_max = int(level_info["map_x_max"]);
 	map_y_max = int(level_info["map_y_max"]);
-	door_depths = level_info["door_depths"];
+	#door_depths = level_info["door_depths"];
 	sky_timer = 0;
 	sky_timer_max = 3.0;
 	old_sky = current_sky;
@@ -3489,16 +3032,6 @@ func _process(delta: float) -> void:
 			
 	sounds_played_this_frame.clear();
 	
-	#time scale during resim
-	if (resiminfolabel.visible and Input.is_action_pressed("ui_accept") and ui_stack.size() == 0):
-		Engine.time_scale = save_file["animation_speed"]*3.0;
-		# insta-skip if we're holding a direction (but it's not a 'real' press)
-		if Input.is_action_pressed("ui_up") or Input.is_action_pressed("ui_down") or Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right"):
-			finish_animations(Chrono.MOVE);
-			get_debounced = true;
-	else:
-		Engine.time_scale = save_file["animation_speed"];
-	
 	if (won):
 		won_cooldown += delta;
 	
@@ -3567,7 +3100,7 @@ func _process(delta: float) -> void:
 	if ui_stack.size() == 0 and covered_cooldown_timer <= 0.0:
 		var dir = Vector2.ZERO;
 		
-		if (doing_replay and replay_timer > next_replay and !replay_paused and !resiminfolabel.visible):
+		if (doing_replay and replay_timer > next_replay and !replay_paused):
 			do_one_replay_turn();
 			update_info_labels();
 		
@@ -3667,7 +3200,7 @@ func _process(delta: float) -> void:
 		elif (Input.is_action_just_pressed("ui_accept")): #so enter can open the menu but only if it's closed
 			#end_replay(); #done in escape();
 			# prevent spurious menu openings
-			if !resiminfolabel.visible and !get_debounced:
+			if !get_debounced:
 				escape();
 		elif (!get_debounced and just_key_repeated_a_dir_cooldown_timer <= 0.0):
 			# and !replayspeedslider.has_focus() and !replayturnslider.has_focus()
@@ -3681,7 +3214,7 @@ func _process(delta: float) -> void:
 			if (pressed_or_key_repeated("ui_down") or pressed_or_key_repeated("nonaxis_down")):
 				dir = Vector2.DOWN;
 				
-			if dir != Vector2.ZERO and !resiminfolabel.visible:
+			if dir != Vector2.ZERO:
 				end_replay();
 				character_move(dir);
 				update_info_labels();

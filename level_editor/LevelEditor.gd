@@ -8,25 +8,7 @@ enum Tiles {
 	Player,
 	Win,
 	StoneBlock,
-	WonderBlock,
-	OneWayWest,
-	OneWaySouth,
-	OneWayNorth,
-	OneWayEast,
-	SpliceFlower,
-	DepthDoor,
-	NoPlayer,
-	NoStone,
-	NoWonder,
-	CrateGoal,
-	Spikes,
-	OrangeSpikes,
-	WhiteBlock,
-	NoWhite,
-	Hole,
-	FloorboardsBlue,
-	FloorboardsWhite,
-	FloorboardsOrange,
+	Corpse,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -132,25 +114,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Player);
 	picker_array.append(Tiles.Win);
 	picker_array.append(Tiles.StoneBlock);
-	picker_array.append(Tiles.WonderBlock);
-	picker_array.append(Tiles.OneWayWest);
-	picker_array.append(Tiles.OneWaySouth);
-	picker_array.append(Tiles.OneWayNorth);
-	picker_array.append(Tiles.OneWayEast);
-	picker_array.append(Tiles.SpliceFlower);
-	picker_array.append(Tiles.DepthDoor);
-	picker_array.append(Tiles.NoPlayer);
-	picker_array.append(Tiles.NoStone);
-	picker_array.append(Tiles.NoWonder);
-	picker_array.append(Tiles.NoWhite);
-	picker_array.append(Tiles.CrateGoal);
-	picker_array.append(Tiles.Spikes);
-	picker_array.append(Tiles.OrangeSpikes);
-	picker_array.append(Tiles.WhiteBlock);
-	picker_array.append(Tiles.Hole);
-	picker_array.append(Tiles.FloorboardsBlue);
-	picker_array.append(Tiles.FloorboardsWhite);
-	picker_array.append(Tiles.FloorboardsOrange);
+	picker_array.append(Tiles.Corpse);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -231,9 +195,9 @@ func serialize_current_level() -> String:
 		level_info.map_x_max = max(level_info.map_x_max, rect.size.x + rect.position.x - 1);
 		level_info.map_y_max = max(level_info.map_y_max, rect.size.y + rect.position.y - 1);
 
-	var result = "FWCPuzzleStart: " + level_info.level_name + " by " + level_info.level_author + "\n";
+	var result = "ITTFLPuzzleStart: " + level_info.level_name + " by " + level_info.level_author + "\n";
 	var level_metadata = {};
-	var metadatas = ["level_name", "level_author", "level_replay", "door_depths",
+	var metadatas = ["level_name", "level_author", "level_replay", #"door_depths",
 	"map_x_max", "map_y_max", #"target_sky"
 	];
 	for metadata in metadatas:
@@ -260,7 +224,7 @@ func serialize_current_level() -> String:
 					result += str(tile);
 			result += "\n";
 	
-	result += "FWCPuzzleEnd"
+	result += "ITTFTLPuzzleEnd"
 	return result.split("\n").join("`\n");
 
 func copy_level() -> void:
@@ -484,49 +448,13 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Wall:
 			text = "Wall: Solid."
 		Tiles.Player:
-			text = "Player: In the other Earth beyond the veil, where celestial Dolphins practice magic and serpents see beyond time, Voyel is looking for ways to enrich himself. After overhearing a tip about a mysterious place with unimaginable power, he trekked across the Earth to exploit it for himself. But sometimes you don't realize what you have until it's gone."
+			text = "Player: In the other Earth beyond the veil, where celestial Dolphins practice magic and serpents see beyond time, Malas really just wants to study magic, but when everyone else in the Guild is busy, he's tasked with retrieving the Chronal Fragment... Even though he's so frail he can only push three times per life. Sigh."
 		Tiles.Win:
-			text = "Goal: (NOTE: Currently can't be used during a re-simulation, might change this if someone asks)"
+			text = "Goal: If a turn ends and any Player is on any Goal: You win."
 		Tiles.StoneBlock:
 			text = "Stone Block: An ordinary Sokoban block."
-		Tiles.WonderBlock:
-			text = "Wonder Block: As per Stone Block, but pushing this resimulates history as though it were always there."
-		Tiles.OneWayWest:
-			text = "One Way: Solid to moves entering its tile."
-		Tiles.OneWaySouth:
-			text = "One Way: Solid to moves entering its tile."
-		Tiles.OneWayNorth:
-			text = "One Way: Solid to moves entering its tile."
-		Tiles.OneWayEast:
-			text = "One Way: Solid to moves entering its tile."
-		Tiles.DepthDoor:
-			text = "Depth Door: Solid unless current Depth is greater than or equal to the displayed number (or vice versa, if it's given a negative Door Depth)."
-		Tiles.SpliceFlower:
-			text = "Splice Flower: When the Player steps here: Consume Splice Flower. Erase history (stopping re-simulation if it was in progress). This is the new turn 0. (Revive the player if dead.)"
-		Tiles.NoPlayer:
-			text = "No Player: Solid to Players."
-		Tiles.NoStone:
-			text = "No Stone: Solid to Stone Blocks."
-		Tiles.NoWonder:
-			text = "No Wonder: Solid to Wonder Blocks."
-		Tiles.NoWhite:
-			text = "No White: Solid to White Blocks."
-		Tiles.CrateGoal:
-			text = "Block Goal: Prevents winning unless a Block is on top."
-		Tiles.Spikes:
-			text = "Spikes: Breaks the Player on contact."
-		Tiles.OrangeSpikes:
-			text = "Orange Spikes: Breaks the Player on contact and resimulates history. (This usually causes an infinite loop.) ((Future work: Implement ordinal numbered depth doors and smart infinite loop detection))"
-		Tiles.WhiteBlock:
-			text = "White Block: Has the Wonder Block reset immunity but doesn't resimulate history when it moves."
-		Tiles.Hole:
-			text = "Hole: Players and Blocks fall into this and fill the hole. ((Future work: Connected holes, basically like a z == -1 layer.))"
-		Tiles.FloorboardsBlue:
-			text = "Blue Floorboards: Hides terrain and actors rendered under this. Consumed when the player steps off this."
-		Tiles.FloorboardsWhite:
-			text = "White Floorboards: Reset immune Blue Floorboards."
-		Tiles.FloorboardsOrange:
-			text = "Orange Floorboards: Reset immune Blue Floorboards that cause a Wonder Reset when broken."
+		Tiles.WCorpse:
+			text = "Corpse: Shh. This Malas is just sleeping. (TODO: Properties)"
 	return text;
 	
 func picker_tooltip() -> void:
