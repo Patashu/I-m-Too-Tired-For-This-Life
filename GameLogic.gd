@@ -793,7 +793,7 @@ func setup_resolution() -> void:
 			size.y = monitor.y;
 		if (OS.get_window_size() != size):
 			OS.set_window_size(size);
-			OS.center_window();
+		OS.center_window();
 	var size = OS.get_window_size();
 	if (float(size.x) / float(pixel_width) != round(float(size.x) / float(pixel_width))):
 		call_deferred("filter_all_sprites", true);
