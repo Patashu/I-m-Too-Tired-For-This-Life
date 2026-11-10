@@ -1713,8 +1713,22 @@ func check_won(chrono: int) -> void:
 	if (lost):
 		return
 	Shade.on = false;
-
+	
 	var on_goal = !player.broken and terrain_in_tile(player.pos, player, chrono).has(Tiles.Win);
+	
+	#check goal satisfaction
+	if (on_goal):
+		var goals = get_used_cells_by_id_one_array(Tiles.Win);
+		for goal in goals:
+			var this_goal_satisfied = false;
+			for actor in actors:
+				if (actor.actorname == Actor.Name.Player or actor.actorname == Actor.Name.Corpse):
+					if (actor.pos == goal):
+						this_goal_satisfied = true;
+						break;
+			if (!this_goal_satisfied):			
+				on_goal = false;
+				break;
 	
 	#check crate goal satisfaction
 	locked = lock_goals();
