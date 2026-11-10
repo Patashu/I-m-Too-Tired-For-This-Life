@@ -77,7 +77,7 @@ enum Undo {
 	animation_substep, #2
 	change_terrain, #3
 	sfx, #4
-	make_actor, #5
+	make_player, #5
 }
 
 # and same for animations
@@ -1066,8 +1066,6 @@ func any_layer_has_this_tile(id: int) -> bool:
 
 func make_actors() -> void:
 	voidlike_puzzle = false;
-	
-	var where_are_actors = {};
 
 	# find the player
 	player = null;
@@ -1084,30 +1082,27 @@ func make_actors() -> void:
 		var tiles = layers_tiles[i];
 		for player_tile in tiles:
 			terrain_layers[i].set_cellv(player_tile, -1);
-			var old_player_actor = player;
-			player = make_actor(Actor.Name.Player, Vector2(-99, -99), true, i);
-			player.hp = 3;
-			player.hp_max = 3;
-			player.facing_dir = Vector2.UP;
-			where_are_actors[player] = player_tile;
-			player.heaviness = Heaviness.IRON;
-			player.strength = Strength.LIGHT;
-			player.update_graphics();
-			count += 1;
+			make_player(player_tile, i, Chrono.TIMELESS);
 	
 	# find goals and goal-ify them
 	# (Forever Wonder Colour: do this after so it layers under player)
 	find_goals();
 	
-	# HACK: move actors to where they are, so now that is_main_character and so on is determined,
-	# they correctly ding/don't ding different kinds of goals
-	for actor in where_are_actors.keys():
-		move_actor_to(actor, where_are_actors[actor], Chrono.TIMELESS, false, false);
-		actor.home_pos = actor.pos;
-	
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
+
+func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
+	var old_player = player;
+	player = make_actor(Actor.Name.Player, player_tile, true, i);
+	player.hp = 3;
+	player.hp_max = 3;
+	player.facing_dir = Vector2.UP;
+	player.heaviness = Heaviness.IRON;
+	player.strength = Strength.LIGHT;
+	player.update_graphics();
+	if (chrono == Chrono.MOVE):
+		add_undo_event([Undo.make_player, old_player]);
 
 func find_goals() -> void:
 	var layers = get_used_cells_by_id_all_layers(Tiles.Win);
@@ -1311,12 +1306,12 @@ func make_actor(actorname: int, pos: Vector2, is_character: bool, i: int, chrono
 	actor.is_character = is_character;
 	actor.gamelogic = self;
 	actor.offset = Vector2(cell_size/2, cell_size/2);
+	actor.layer = i;
 	add_actor_or_goal_at_appropriate_layer(actor, i);
 	move_actor_to(actor, pos, chrono, false, false);
-	actor.home_pos = actor.pos;
 	actor.sparkle_timer += rng.randf_range(0.0, actor.sparkle_timer_max);
-	if (chrono < Chrono.META_UNDO):
-		print("TODO")
+	#if (chrono < Chrono.META_UNDO):
+	#	print("TODO")
 	return actor;
 
 func move_actor_relative(actor: Actor, dir: Vector2, chrono: int, hypothetical: bool,
@@ -1365,6 +1360,15 @@ is_move: bool = false, can_push: bool = true) -> int:
 			# dirty hack - we would really rather have some way to send this information to their Anim.move event
 			if (pushers_list.has(player)):
 				player.exerting = true;
+				# I guess we put the tiredness mechanic here...
+				set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
+				if (player.hp <= 0):
+					# kill the current player
+					set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
+					# TODO: have to keep properties like this in sync .
+					player.strength = Strength.WOODEN;
+					# make a new player
+					make_player(player.pos, player.layer, Chrono.MOVE);
 		
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 
@@ -1837,8 +1841,13 @@ func undo_one_event(event: Array, chrono : int) -> void:
 		Undo.animation_substep:
 			# don't need to emit a new event as meta undoing and beyond is a teleport
 			animation_substep += 1;
-		Undo.make_actor:
-			pass #TODO
+		Undo.make_player:
+			# Remove the new player from the game.
+			actors.remove(actors.find(player));
+			player.queue_free();
+			# Make the old player the player once more.
+			var old_player = event[1];
+			player = old_player;
 
 func meta_undo_a_restart() -> bool:
 	var meta_undo_a_restart_type = 0;

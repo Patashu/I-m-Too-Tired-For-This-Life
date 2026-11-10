@@ -5,8 +5,7 @@ var gamelogic = null
 var actorname : int = -1
 var stored_position : Vector2 = Vector2.ZERO
 var pos : Vector2 = Vector2.ZERO
-var home_pos : Vector2 = Vector2.ZERO;
-var home_broken: bool = false;
+var layer : int = 0
 var broken : bool = false
 var strength : int = 0
 var heaviness : int = 0
@@ -120,6 +119,14 @@ func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:
 			animation_frame = int(animation_frame*walk_cycle_length/old_walk_cycle_length);
 			if (animation_frame > walk_cycle_length):
 					animation_frame = 0;
+		_:
+			if (hframes != 1): #just transmuted from being a player
+				hframes = 1;
+				vframes = 1;
+				frame = 0;
+				animation_frame = 0;
+				flip_h = false;
+			
 
 func pushable(by_actor: Actor) -> bool:
 	if (just_moved):
