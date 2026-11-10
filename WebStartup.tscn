@@ -8,23 +8,23 @@
 script = ExtResource( 3 )
 
 [node name="Holder" type="Label" parent="."]
-margin_left = 138.0
+margin_left = 139.0
 margin_top = 108.0
-margin_right = 358.0
-margin_bottom = 174.0
+margin_right = 359.0
+margin_bottom = 206.0
 theme = ExtResource( 2 )
 custom_styles/normal = ExtResource( 1 )
-text = "On the 1,000,000th turn of the Universe...
-The entrance to the Wonder Cave opens!
-The secrets of Time will be revealed to me~"
+text = "Sigh... I'm so tired lately.
+Couldn't they have sent anyone else to retrieve the Chronal Fragment?
+Well, I'm almost out of this dungeon. Just one more floor to go..."
 align = 1
 autowrap = true
 
 [node name="OkButton" type="Button" parent="Holder"]
-margin_left = 50.0
-margin_top = 45.0
-margin_right = 161.0
-margin_bottom = 60.0
+margin_left = 49.0
+margin_top = 75.0
+margin_right = 160.0
+margin_bottom = 90.0
 text = "Ok"
 
 [node name="Pointer" type="Sprite" parent="Holder"]
