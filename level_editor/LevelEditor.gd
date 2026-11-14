@@ -10,6 +10,7 @@ enum Tiles {
 	StoneBlock,
 	Corpse,
 	ChronalFragment,
+	Hole,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -117,6 +118,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.StoneBlock);
 	picker_array.append(Tiles.Corpse);
 	picker_array.append(Tiles.ChronalFragment);
+	picker_array.append(Tiles.Hole);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -459,6 +461,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "KO'd Malas: Shh. This Malas is just sleeping. (TODO: Properties)"
 		Tiles.ChronalFragment:
 			text = "Chronal Fragment: (TODO: I was thinking it might be nice to have a block to get to the goal to force a lot of pushes.)"
+		Tiles.Hole:
+			text = "Hole: Solid except to Blocks which mutually destroy each other."
 	return text;
 	
 func picker_tooltip() -> void:

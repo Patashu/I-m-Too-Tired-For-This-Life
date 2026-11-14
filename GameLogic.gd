@@ -94,6 +94,7 @@ enum Anim {
 	change_hp, #9
 	death, #10
 	respawn, #11
+	fall, #12
 }
 
 enum Greenness {
@@ -113,6 +114,7 @@ enum Tiles {
 	StoneBlock,
 	Corpse,
 	ChronalFragment,
+	Hole,
 }
 
 # information about the level
@@ -923,6 +925,8 @@ func refresh_puzzles_completed() -> void:
 		else:
 			specific_puzzles_completed.push_back(false);
 
+var has_holes : bool = false;
+
 func ready_map() -> void:
 	won = false;
 	end_lose();
@@ -966,6 +970,10 @@ func ready_map() -> void:
 		if (ResourceLoader.exists(insight_path)):
 			has_insight_level = true;
 			insight_level_scene = load(insight_path);
+
+	has_holes = false;
+	if (any_layer_has_this_tile(Tiles.Hole)):
+		has_holes = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1371,6 +1379,17 @@ is_move: bool = false, can_push: bool = true) -> int:
 					make_player(player.pos, player.layer, Chrono.MOVE);
 		
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
+		
+		# hole check
+		if (has_holes and chrono < Chrono.META_UNDO):
+			var terrain = terrain_in_tile(pos, actor, chrono);
+			for i in range(terrain.size()):
+				var tile = terrain[i];
+				if tile == Tiles.Hole:
+					set_actor_var(actor, "broken", true, chrono);
+					var greenness = Greenness.Mundane;
+					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, -1);
+					break;
 
 		return success;
 	elif (success != Success.Yes):
@@ -1470,8 +1489,6 @@ chrono: int, new_tile: int, assumed_old_tile: int = -2, animation_nonce: int = -
 		set_cellv_maybe_rotation(new_tile, pos, layer);
 
 		add_undo_event([Undo.change_terrain, actor, pos, layer, old_tile, new_tile, animation_nonce], chrono);
-		if (chrono == Chrono.MOVE and old_tile == Tiles.FloorboardsBlue or old_tile == Tiles.FloorboardsOrange or old_tile == Tiles.FloorboardsWhite):
-			add_to_animation_server(actor, [Anim.shatter_terrain, terrainmap.map_to_world(pos), old_tile, new_tile, animation_nonce]);
 		if (chrono == Chrono.MOVE and old_tile == Tiles.Hole):
 			add_to_animation_server(actor, [Anim.fall]);
 		
@@ -1498,6 +1515,8 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 		match id:
 			Tiles.Wall:
 				result = Success.No;
+			Tiles.Hole:
+				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.StoneBlock);
 		if result != Success.Yes:
 			return result;
 	return result;

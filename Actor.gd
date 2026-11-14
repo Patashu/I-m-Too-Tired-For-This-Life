@@ -377,6 +377,21 @@ func _process(delta: float) -> void:
 				is_done = true; #TODO
 			11: #rebirth
 				is_done = true; #TODO
+			12: #fall
+				gamelogic.play_sound("crashland");
+				for i in range(10):
+					var sprite = Sprite.new();
+					sprite.set_script(preload("res://FadingSprite.gd"));
+					sprite.texture = preload("res://assets/dust.png")
+					sprite.hframes = 8;
+					sprite.vframes = 1;
+					sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
+					sprite.fadeout_timer_max = 0.4;
+					sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
+					sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+					sprite.centered = true;
+					sprite.modulate = Color("FFEBD8");
+					gamelogic.overactorsparticles.add_child(sprite);
 		if (is_done):
 			animations.pop_front();
 			animation_timer = 0;
