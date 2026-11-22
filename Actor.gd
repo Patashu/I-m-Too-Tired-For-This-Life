@@ -48,7 +48,7 @@ enum Name {
 	Goal,
 	StoneBlock,
 	Corpse,
-	ChronalFragment,
+	Heart,
 }
 
 func update_graphics() -> void:
@@ -80,11 +80,11 @@ func get_next_texture() -> Texture:
 			else:
 				return preload("res://assets/ko.png");
 				
-		Name.ChronalFragment:
+		Name.Heart:
 			if broken:
 				return null;
 			else:
-				return preload("res://assets/white_block.png");
+				return preload("res://assets/heart_full.png");
 	
 	return null;
 
@@ -163,9 +163,9 @@ func _process(delta: float) -> void:
 #			sprite.frame = 0;
 #			sprite.centered = true;
 #			sprite.scale = Vector2(0.25, 0.25);
-#			sprite.modulate = Color("FF7F00");
+#			sprite.modulate = Color("F8E5D7");
 #			if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1 ):
-#				sprite.modulate = Color("FFEBD8");
+#				sprite.modulate = Color("F8E5D7");
 #			self.add_child(sprite)
 #
 #	#splice flower ripple
@@ -213,9 +213,9 @@ func _process(delta: float) -> void:
 #				sprite.position = position + Vector2(gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4), gamelogic.rng.randf_range(gamelogic.cell_size*1/4, gamelogic.cell_size*3/4));
 #				sprite.centered = true;
 #				sprite.scale = Vector2(0.25, 0.25);
-#				sprite.modulate = Color("FF7F00");
+#				sprite.modulate = Color("F8E5D7);
 #				if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1):
-#					sprite.modulate = Color("FFEBD8");
+#					sprite.modulate = Color("F8E5D7");
 #				gamelogic.overactorsparticles.add_child(sprite);
 	elif actorname == Name.StoneBlock:
 		if moving != Vector2.ZERO:
@@ -233,7 +233,7 @@ func _process(delta: float) -> void:
 				sprite.frame = gamelogic.rng.randi_range(0, 6);
 				sprite.centered = true;
 				sprite.scale = Vector2(1.0, 1.0);
-				sprite.modulate = Color("FFEBD8");
+				sprite.modulate = Color("F8E5D7");
 				gamelogic.underterrainfolder.add_child(sprite);
 		
 	
@@ -390,7 +390,7 @@ func _process(delta: float) -> void:
 					sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
 					sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
 					sprite.centered = true;
-					sprite.modulate = Color("FFEBD8");
+					sprite.modulate = Color("F8E5D7");
 					gamelogic.overactorsparticles.add_child(sprite);
 		if (is_done):
 			animations.pop_front();

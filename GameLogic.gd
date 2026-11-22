@@ -113,7 +113,7 @@ enum Tiles {
 	Win,
 	StoneBlock,
 	Corpse,
-	ChronalFragment,
+	Heart,
 	Hole,
 }
 
@@ -184,10 +184,7 @@ var cell_size : int = 16;
 var undo_effect_strength : float = 0;
 var undo_effect_per_second : float = 0;
 var undo_effect_color : Color = Color(0, 0, 0, 0);
-var red_color : Color = Color("FF7F00");
-var blue_color : Color = Color("4F67FF");
-var meta_color : Color = Color("FFEBD8");
-var black_color : Color = Color("19011A");
+var meta_color : Color = Color("FE5A8F");
 var ui_stack : Array = [];
 var ready_done : bool = false;
 var using_controller : bool = false;
@@ -229,9 +226,9 @@ var chapter_skies : Array = [];
 var chapter_tracks : Array = [];
 var chapter_replacements : Dictionary = {};
 var level_replacements : Dictionary = {};
-var target_sky : Color = Color("19011A");
-var old_sky : Color = Color("19011A");
-var current_sky : Color = Color("19011A");
+var target_sky : Color = Color("0A0A16");
+var old_sky : Color = Color("0A0A16");
+var current_sky : Color = Color("0A0A16");
 var sky_timer : float = 0.0;
 var sky_timer_max : float = 0.0;
 var chapter_standard_starting_levels : Array = [];
@@ -826,7 +823,7 @@ func setup_animation_speed() -> void:
 func initialize_shaders() -> void:
 	#each thing that uses a shader has to compile the first time it's used, so... use it now!
 	var afterimage = preload("Afterimage.tscn").instance();
-	afterimage.initialize(levelstar, blue_color);
+	afterimage.initialize(levelstar, meta_color);
 	levelscene.call_deferred("add_child", afterimage);
 	afterimage.position = Vector2(-99, -99);
 	
@@ -854,7 +851,7 @@ func initialize_level_list() -> void:
 	chapter_names.push_back("I'm Too Tired For This Life");
 	chapter_standard_starting_levels.push_back(level_filenames.size());
 	chapter_standard_unlock_requirements.push_back(0);
-	chapter_skies.push_back(Color("19011A"));
+	chapter_skies.push_back(Color("0A0A16"));
 	chapter_tracks.push_back(0);
 	level_filenames.push_back("ITTFTL")
 	chapter_advanced_starting_levels.push_back(level_filenames.size());
@@ -1100,7 +1097,7 @@ func make_actors() -> void:
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.CRYSTAL, Strength.LIGHT, false);
-	extract_actors(Tiles.ChronalFragment, Actor.Name.ChronalFragment, Heaviness.IRON, Strength.WOODEN, false);
+	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.IRON, Strength.WOODEN, false);
 
 func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
 	var old_player = player;

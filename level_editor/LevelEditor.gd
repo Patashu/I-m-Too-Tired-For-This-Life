@@ -9,7 +9,7 @@ enum Tiles {
 	Win,
 	StoneBlock,
 	Corpse,
-	ChronalFragment,
+	Heart,
 	Hole,
 }
 
@@ -117,7 +117,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Win);
 	picker_array.append(Tiles.StoneBlock);
 	picker_array.append(Tiles.Corpse);
-	picker_array.append(Tiles.ChronalFragment);
+	picker_array.append(Tiles.Heart);
 	picker_array.append(Tiles.Hole);
 	
 	for i in range(picker_array.size()):
@@ -458,9 +458,9 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.StoneBlock:
 			text = "Stone Block: An ordinary Sokoban block."
 		Tiles.Corpse:
-			text = "KO'd Malas: Shh. This Malas is just sleeping. (TODO: Properties)"
-		Tiles.ChronalFragment:
-			text = "Chronal Fragment: (TODO: I was thinking it might be nice to have a block to get to the goal to force a lot of pushes.)"
+			text = "KO'd Malas: Shh. This Malas is just sleeping. (same properties as a Stone Block but can't fill Holes)"
+		Tiles.Heart:
+			text = "Heart: (TODO: Implement)"
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 	return text;
