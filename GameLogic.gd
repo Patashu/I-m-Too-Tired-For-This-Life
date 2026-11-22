@@ -1420,18 +1420,19 @@ func chrono_for_maybe_green_actor(actor: Actor, chrono: int) -> int:
 	return chrono;
 	
 func all_rotation(candidates: Array) -> void:
-	var floorboard_counts = {};
-	for i in range(terrain_layers.size()-1, -1, -1):
-		var layer = terrain_layers[i];
-		for id in candidates:
-			var tiles = layer.get_used_cells_by_id(id);
-			for tile in tiles:
-				if floorboard_counts.has(tile):
-					var count = floorboard_counts[tile] + 1;
-					floorboard_counts[tile] = count;
-					layer.set_cellv(tile, id, count % 2 == 1, (count / 2) % 2 == 1, (count / 4) % 2 == 1);
-				else:
-					floorboard_counts[tile] = 0;
+	pass
+#	var floorboard_counts = {};
+#	for i in range(terrain_layers.size()-1, -1, -1):
+#		var layer = terrain_layers[i];
+#		for id in candidates:
+#			var tiles = layer.get_used_cells_by_id(id);
+#			for tile in tiles:
+#				if floorboard_counts.has(tile):
+#					var count = floorboard_counts[tile] + 1;
+#					floorboard_counts[tile] = count;
+#					layer.set_cellv(tile, id, count % 2 == 1, (count / 2) % 2 == 1, (count / 4) % 2 == 1);
+#				else:
+#					floorboard_counts[tile] = 0;
 
 func set_cellv_maybe_rotation(id: int, tile: Vector2, layer: int) -> void:
 	#if id in floorboards_ids:
