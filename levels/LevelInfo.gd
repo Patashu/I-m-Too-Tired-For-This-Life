@@ -6,5 +6,5 @@ export var level_author = "Patashu";
 export var level_replay = "";
 var map_x_max = -1;
 var map_y_max = -1;
-export var target_sky : Color = Color("19011A");
+export var target_sky : Color = Color("0A0A16");
 var layers = -1;
