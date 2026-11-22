@@ -248,7 +248,7 @@ run/main_scene="res://LevelScene.tscn"
 boot_splash/image="res://assets/TitleBoxUnwin2.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=false
-boot_splash/bg_color=Color( 0.0980392, 0.00392157, 0.101961, 1 )
+boot_splash/bg_color=Color( 0.0392157, 0.0392157, 0.0862745, 1 )
 config/icon="res://icon.png"
 config/windows_native_icon="res://icon.ico"
 

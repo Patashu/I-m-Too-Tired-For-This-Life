@@ -6,7 +6,7 @@
 [ext_resource path="res://assets/wall.png" type="Texture" id=5]
 [ext_resource path="res://assets/win.png" type="Texture" id=6]
 [ext_resource path="res://assets/stone_block.png" type="Texture" id=22]
-[ext_resource path="res://assets/wonder_block.png" type="Texture" id=23]
+[ext_resource path="res://assets/ko.png" type="Texture" id=23]
 [ext_resource path="res://assets/white_block.png" type="Texture" id=30]
 
 [resource]

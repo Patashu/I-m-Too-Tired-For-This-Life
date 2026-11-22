@@ -78,7 +78,7 @@ func get_next_texture() -> Texture:
 			if broken:
 				return null;
 			else:
-				return preload("res://assets/wonder_block.png");
+				return preload("res://assets/ko.png");
 				
 		Name.ChronalFragment:
 			if broken:
