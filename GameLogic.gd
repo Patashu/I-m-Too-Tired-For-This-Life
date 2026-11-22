@@ -29,6 +29,7 @@ var replayturnsliderset : bool = false;
 var replayspeedsliderset : bool = false;
 onready var metaredobutton : Button = virtualbuttons.get_node("Verbs/MetaRedoButton");
 onready var metaredobuttonlabel : Label = metaredobutton.get_node("MetaRedoLabel");
+onready var hpviewer : HPViewer = levelscene.get_node("HPViewer");
 
 # distinguish between temporal layers when a move or state change happens
 # ghosts is for undo trail ghosts
@@ -979,6 +980,8 @@ func ready_map() -> void:
 	calculate_map_size();
 	make_actors();
 	
+	hpviewer.reset();
+	
 	finish_animations(Chrono.TIMELESS);
 	update_info_labels();
 	check_won(Chrono.TIMELESS);
@@ -1114,6 +1117,7 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.update_graphics();
 	if (chrono == Chrono.MOVE):
 		add_undo_event([Undo.make_player, old_player]);
+		hpviewer.update_hp(player.hp, player.hp_max); #TODO: needs to be an animation so it can be delayed
 
 func find_goals() -> void:
 	var layers = get_used_cells_by_id_all_layers(Tiles.Win);
@@ -1374,12 +1378,14 @@ is_move: bool = false, can_push: bool = true) -> int:
 			if (pushers_list.has(player)):
 				player.exerting = true;
 				# I guess we put the tiredness mechanic here...
-				set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
-				if (player.hp <= 0):
-					# kill the current player
-					set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
-					# make a new player
-					make_player(player.pos, player.layer, Chrono.MOVE);
+				if (player.hp_max > 0):
+					set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
+					hpviewer.update_hp(player.hp, player.hp_max); #TODO: needs to be an animation so it can be delayed
+					if (player.hp <= 0):
+						# kill the current player
+						set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
+						# make a new player
+						make_player(player.pos, player.layer, Chrono.MOVE);
 		
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		
@@ -2484,7 +2490,7 @@ func update_info_labels() -> void:
 	
 	metaredobutton.visible = meta_redo_inputs != "";
 
-	metainfolabel.text = "Turn: " + str(meta_turn) + "\nHP:" + str(player.hp) + "/" + str(player.hp_max);
+	metainfolabel.text = "Turn: " + str(meta_turn);
 	
 	if (doing_replay):
 		replaybuttons.visible = true;
@@ -3004,6 +3010,10 @@ func pressed_or_key_repeated(action: String) -> bool:
 	return Input.is_action_just_pressed(action) or (key_repeat_this_frame_dict.has(action) and key_repeat_this_frame_dict[action]);
 	
 func _process(delta: float) -> void:
+	if (is_custom):
+		metainfolabel.modulate = Color(1, 1, 1, 1);
+	else:
+		metainfolabel.modulate = levelstar.modulate;
 	shade_virtual_buttons();
 	var will_set_just_key_repeated_a_dir_cooldown_timer = false;
 	

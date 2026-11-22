@@ -84,6 +84,16 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://GoldLabel.gd"
 }, {
+"base": "Sprite",
+"class": "HPHeart",
+"language": "GDScript",
+"path": "res://HPHeart.gd"
+}, {
+"base": "Node2D",
+"class": "HPViewer",
+"language": "GDScript",
+"path": "res://HPViewer.gd"
+}, {
 "base": "Node2D",
 "class": "Instructions",
 "language": "GDScript",
@@ -205,6 +215,8 @@ _global_script_class_icons={
 "Goal": "",
 "GoalParticle": "",
 "GoldLabel": "",
+"HPHeart": "",
+"HPViewer": "",
 "Instructions": "",
 "LevelButton": "",
 "LevelEditor": "",

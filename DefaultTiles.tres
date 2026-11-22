@@ -7,7 +7,7 @@
 [ext_resource path="res://assets/win.png" type="Texture" id=6]
 [ext_resource path="res://assets/stone_block.png" type="Texture" id=22]
 [ext_resource path="res://assets/ko.png" type="Texture" id=23]
-[ext_resource path="res://assets/heart_full.png" type="Texture" id=30]
+[ext_resource path="res://assets/heart_empty.png" type="Texture" id=30]
 
 [resource]
 0/name = "Floor"
