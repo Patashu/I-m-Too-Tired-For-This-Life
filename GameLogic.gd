@@ -144,6 +144,7 @@ var voidlike_puzzle : bool = false;
 var player : Actor = null
 var actors : Array = []
 var goals : Array = []
+var hole_sprites : Dictionary = {}
 # only one undo buffer in this game :) hooray :)
 var meta_turn : int = 0;
 var meta_undo_buffer : Array = [];
@@ -934,6 +935,9 @@ func ready_map() -> void:
 	for goal in goals:
 		goal.queue_free();
 	goals.clear();
+	for hole_sprite in hole_sprites.values():
+		hole_sprite.queue_free();
+	hole_sprites.clear();
 	for whatever in underterrainfolder.get_children():
 		whatever.queue_free();
 	for whatever in actorsfolder.get_children():
@@ -1127,14 +1131,16 @@ func find_goals() -> void:
 			add_actor_or_goal_at_appropriate_layer(goal, i);
 			goal.update_graphics();
 	
-func add_actor_or_goal_at_appropriate_layer(thing: ActorBase, i: int) -> void:
-	thing.terrain_layer = i;
+func add_actor_or_goal_at_appropriate_layer(thing: Sprite, i: int) -> void:
+	if (thing is ActorBase):
+		thing.terrain_layer = i;
 	terrain_layers[i].add_child(thing);
 	if (i == terrain_layers.size() - 1):
 		terrain_layers[i].move_child(thing, terrain_layers[i-1].get_index());
 
-func add_actor_or_goal_at_appropriate_layer_at_back(thing: ActorBase, i: int) -> void:
-	thing.terrain_layer = i;
+func add_actor_or_goal_at_appropriate_layer_at_back(thing: Sprite, i: int) -> void:
+	if (thing is ActorBase):
+		thing.terrain_layer = i;
 	terrain_layers[i].add_child(thing);
 	terrain_layers[i].move_child(thing, 0);
 
@@ -1383,9 +1389,10 @@ is_move: bool = false, can_push: bool = true) -> int:
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.Hole:
+					add_hole_sprite(actor, i);
 					set_actor_var(actor, "broken", true, chrono);
 					var greenness = Greenness.Mundane;
-					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, -1);
+					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, Tiles.Floor);
 					break;
 
 		return success;
@@ -1613,6 +1620,13 @@ func end_lose() -> void:
 	if won_fade_started:
 		won_fade_started = false;
 		player.modulate.a = 1;
+		
+func add_hole_sprite(actor: ActorBase, layer: int) -> void:
+	var sprite = Sprite.new();
+	hole_sprites[actor.pos] = sprite;
+	sprite.position = actor.pos*cell_size + Vector2(cell_size/2, cell_size/2);
+	sprite.texture = preload("res://assets/hole.png");
+	add_actor_or_goal_at_appropriate_layer_at_back(sprite, layer);
 
 func set_actor_var(actor: ActorBase, prop: String, value, chrono: int,
 is_retro: bool = false, _retro_old_value = null) -> void:
@@ -1704,6 +1718,10 @@ func finish_animations(chrono: int) -> void:
 
 	#hack for moving while respawning? (might not be needed anymore)
 	player.visible = true;
+	
+	for hole_sprite in hole_sprites.values():
+		hole_sprite.queue_free();
+	hole_sprites.clear();
 
 func adjust_meta_turn(amount: int, chrono: int) -> void:
 	meta_turn += amount;

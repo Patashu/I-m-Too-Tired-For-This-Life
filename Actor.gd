@@ -379,6 +379,12 @@ func _process(delta: float) -> void:
 				is_done = true; #TODO
 			12: #fall
 				gamelogic.play_sound("crashland");
+				var hole = null;
+				if (gamelogic.hole_sprites.has(pos)):
+					hole = gamelogic.hole_sprites[pos];
+				if (hole != null):
+					hole.queue_free();
+					gamelogic.hole_sprites.erase(pos);
 				for i in range(10):
 					var sprite = Sprite.new();
 					sprite.set_script(preload("res://FadingSprite.gd"));
