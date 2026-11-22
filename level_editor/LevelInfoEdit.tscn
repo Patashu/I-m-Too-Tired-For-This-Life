@@ -73,14 +73,6 @@ margin_right = 145.0
 margin_bottom = 97.0
 rect_pivot_offset = Vector2( 119, 15 )
 
-[node name="Label8" type="Label" parent="Holder"]
-margin_left = 151.0
-margin_top = 103.0
-margin_right = 214.0
-margin_bottom = 114.0
-rect_pivot_offset = Vector2( -24, 8 )
-text = "Door Depths"
-
 [node name="SkyColourButton" type="ColorPickerButton" parent="Holder"]
 margin_left = 8.0
 margin_top = 130.0
