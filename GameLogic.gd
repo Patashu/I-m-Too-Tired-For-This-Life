@@ -1111,7 +1111,7 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player = make_actor(Actor.Name.Player, player_tile, true, i);
 	player.hp = 3;
 	player.hp_max = 3;
-	player.facing_dir = Vector2.UP;
+	player.facing_dir = Vector2.DOWN;
 	player.heaviness = Heaviness.IRON;
 	player.strength = Strength.LIGHT;
 	player.update_graphics();

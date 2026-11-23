@@ -26,7 +26,7 @@ var animation_timer_max : float = 0.05;
 var base_frame = 0;
 var animation_frame = 0;
 var animations : Array = [];
-var facing_dir : Vector2 = Vector2.RIGHT;
+var facing_dir : Vector2 = Vector2.DOWN;
 # animated sprites logic
 var slow_mo = 1.8;
 var bump_slowdown = 1.0;
@@ -66,7 +66,9 @@ func get_next_texture() -> Texture:
 			if broken:
 				return null;
 			else:
-				return preload("res://assets/player_spritesheet.png");
+				hframes = 1;
+				vframes = 4;
+				return preload("res://assets/player_spritesheet_malas.png");
 		
 		Name.StoneBlock:
 			if broken:
@@ -100,34 +102,47 @@ func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:
 	frame_timer = 0;
 	#frame = 0;
 	match texture:
-		preload("res://assets/player_spritesheet.png"):
-			hframes = 11;
-			vframes = 6;
-			var old_walk_cycle_length = float(walk_cycle_length);
+		preload("res://assets/player_spritesheet_malas.png"):
+			# Malas (ITTFTL) logic
+			hframes = 1;
+			vframes = 4;
 			match (facing_dir_at_the_time):
 				Vector2.DOWN:
-					frame = 0;
-					flip_h = false;
-					walk_cycle_length = 10;
+					frame = 2;
 				Vector2.UP:
-					frame = hframes*2;
-					flip_h = false;
-					walk_cycle_length = 10;
+					frame = 3;
 				Vector2.LEFT:
-					frame = hframes*4;
-					flip_h = true;
-					walk_cycle_length = 6;
+					frame = 1;
 				Vector2.RIGHT:
-					frame = hframes*4;
-					flip_h = false;
-					walk_cycle_length = 6;
-			base_frame = frame;
-			# be at the same point in the new walk cycle
-			animation_frame = int(animation_frame*walk_cycle_length/old_walk_cycle_length);
-			if (animation_frame > walk_cycle_length):
-					animation_frame = 0;
+					frame = 0;
+			# Voyel (FWC) logic
+#			hframes = 11;
+#			vframes = 6;
+#			var old_walk_cycle_length = float(walk_cycle_length);
+#			match (facing_dir_at_the_time):
+#				Vector2.DOWN:
+#					frame = 0;
+#					flip_h = false;
+#					walk_cycle_length = 10;
+#				Vector2.UP:
+#					frame = hframes*2;
+#					flip_h = false;
+#					walk_cycle_length = 10;
+#				Vector2.LEFT:
+#					frame = hframes*4;
+#					flip_h = true;
+#					walk_cycle_length = 6;
+#				Vector2.RIGHT:
+#					frame = hframes*4;
+#					flip_h = false;
+#					walk_cycle_length = 6;
+#			base_frame = frame;
+#			# be at the same point in the new walk cycle
+#			animation_frame = int(animation_frame*walk_cycle_length/old_walk_cycle_length);
+#			if (animation_frame > walk_cycle_length):
+#					animation_frame = 0;
 		_:
-			if (hframes != 1): #just transmuted from being a player
+			if (hframes != 1 or vframes != 1): #just transmuted from being a player
 				hframes = 1;
 				vframes = 1;
 				frame = 0;
@@ -179,25 +194,25 @@ func _process(delta: float) -> void:
 #
 	
 	#animated sprites
-	if actorname == Name.Player and hframes > 1:
-		if moving != Vector2.ZERO:
-			frame_timer += delta;
-			# walk cycle
-			# was: frame_timer_max*bump_slowdown
-			# new one is so we do exactly half a walk cycle per step
-			if (frame_timer > animation_timer_max/(walk_cycle_length/2)*0.9):
-				frame_timer -= animation_timer_max/(walk_cycle_length/2)*0.9;
-				animation_frame += 1;
-				if (animation_frame >= walk_cycle_length):
-					animation_frame = 0;
-			var adjusted_frame = animation_frame;
-			# push cycle
-			if (exerting):
-				adjusted_frame += hframes;
-			frame = base_frame + adjusted_frame + 1;
-		else:
-			animation_frame = 0;
-			frame = base_frame;
+#	if actorname == Name.Player and hframes > 1:
+#		if moving != Vector2.ZERO:
+#			frame_timer += delta;
+#			# walk cycle
+#			# was: frame_timer_max*bump_slowdown
+#			# new one is so we do exactly half a walk cycle per step
+#			if (frame_timer > animation_timer_max/(walk_cycle_length/2)*0.9):
+#				frame_timer -= animation_timer_max/(walk_cycle_length/2)*0.9;
+#				animation_frame += 1;
+#				if (animation_frame >= walk_cycle_length):
+#					animation_frame = 0;
+#			var adjusted_frame = animation_frame;
+#			# push cycle
+#			if (exerting):
+#				adjusted_frame += hframes;
+#			frame = base_frame + adjusted_frame + 1;
+#		else:
+#			animation_frame = 0;
+#			frame = base_frame;
 			
 #	elif actorname == Name.WonderBlock or actorname == Name.WhiteBlock:
 #		if moving != Vector2.ZERO:
@@ -217,7 +232,7 @@ func _process(delta: float) -> void:
 #				if (actorname == Name.WhiteBlock or gamelogic.rng.randi_range(0, 1) == 1):
 #					sprite.modulate = Color("F8E5D7");
 #				gamelogic.overactorsparticles.add_child(sprite);
-	elif actorname == Name.StoneBlock:
+	if actorname == Name.StoneBlock:
 		if moving != Vector2.ZERO:
 			frame_timer += delta;
 			if (frame_timer > frame_timer_max):
