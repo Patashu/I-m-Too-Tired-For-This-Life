@@ -36,20 +36,20 @@ func reset() -> void:
 		slot.position.x += xx*(i%x_max);
 		slot.position.y += yy*floor(i/x_max);
 
-func update_hp(new_hp: int, new_hp_max: int) -> void:
+func update_hp(new_hp: int, new_hp_max: int, chrono: int) -> void:
 	while (hp_max < new_hp_max):
 		gain_max_hp();
 	while (hp_max > new_hp_max):
 		lose_max_hp();
-	change_hp(new_hp);
+	change_hp(new_hp, chrono);
 
-func change_hp(new_hp: int) -> void:
+func change_hp(new_hp: int, chrono: int) -> void:
 	var old_hp = hp;
 	hp = new_hp;
 	var hps = hpslots.get_children();
 	for i in range(hp_max):
 		var slot = hps[i];
-		slot.fill(i < hp);
+		slot.fill(i < hp, chrono);
 
 func gain_max_hp() -> void:
 	hp_max += 1;

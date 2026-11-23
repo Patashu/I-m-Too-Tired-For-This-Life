@@ -5,6 +5,8 @@ export var full = true;
 var parent = null;
 var bubble_color : Color = Color("F5FBFF");
 var bubble_color_2 : Color = Color("F8E5D7");
+var dust_color : Color = Color("FE5A8F");
+var dust_color_2 : Color = Color("FD0E45");
 var bubble_timer : float = 0.0;
 var bubble_timer_max : float = 3.0;
 onready var heartarea : Area2D = $HeartArea;
@@ -14,17 +16,32 @@ onready var gamelogic = get_tree().get_root().find_node("GameLogic", true, false
 func _ready():
 	pass # Replace with function body.
 	bubble_timer = gamelogic.rng.randf_range(0.0, bubble_timer_max);
-#	heartarea.connect("area_exited", self, "_area_exited");
-#
-#func _area_exited(area: Area2D) -> void:
-#	area.queue_free();
-#	pass
 
-func fill(new_state: bool):
+
+func fill(new_state: bool, chrono: int):
 	if (new_state and !full):
 		texture = preload("res://assets/heart_full.png");
 	elif (!new_state and full):
 		texture = preload("res://assets/heart_empty.png");
+		if (chrono == 0):
+			#spray dust
+			var rng = gamelogic.rng;
+			for i in range(60):
+				var sprite = Sprite.new();
+				sprite.set_script(preload("res://FadingSprite.gd"));
+				sprite.texture = preload("res://assets/pixel.png")
+				var colors = [bubble_color_2, dust_color, dust_color, dust_color_2, dust_color_2];
+				sprite.modulate = colors[rng.randi_range(0, colors.size()-1)];
+				sprite.position = Vector2(rng.randf_range(4, 12), rng.randf_range(4, 12)); #todo: circle?
+				sprite.centered = true;
+				sprite.fadeout_timer_max = 1.0;
+				sprite.fadeout_timer = rng.randf_range(0, sprite.fadeout_timer_max);
+				sprite.velocity = Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, -16));
+				sprite.velocity.x += sprite.position.x - 8;
+				sprite.sine_mult = rng.randf_range(0.0, 6.0);
+				sprite.sine_timer = rng.randf_range(0.5, 1.0);
+				sprite.sine_offset = rng.randf_range(0.0, sprite.sine_timer);
+				self.add_child(sprite);
 	full = new_state;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -33,7 +50,7 @@ func _process(delta):
 	for child in get_children():
 		if child is Fizz:
 			child.visible = full and $HeartArea.overlaps_area(child);
-#			if !$HeartArea.overlaps_area(child):
+#			if child.fadeout_timer > 0.5 and !$HeartArea.overlaps_area(child):
 #				child.queue_free();
 			if (child.fadeout_timer > 3.0):
 				child.queue_free();

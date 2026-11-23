@@ -1117,7 +1117,7 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.update_graphics();
 	if (chrono == Chrono.MOVE):
 		add_undo_event([Undo.make_player, old_player]);
-		hpviewer.update_hp(player.hp, player.hp_max); #TODO: needs to be an animation so it can be delayed
+		hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be an animation so it can be delayed
 	# move Malas to the top of the layer
 	player.get_parent().move_child(player, player.get_parent().get_child_count()-1);
 
@@ -1382,7 +1382,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 				# I guess we put the tiredness mechanic here...
 				if (player.hp_max > 0):
 					set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
-					hpviewer.update_hp(player.hp, player.hp_max); #TODO: needs to be an animation so it can be delayed
+					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be an animation so it can be delayed
 					if (player.hp <= 0):
 						# kill the current player
 						set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
@@ -1731,7 +1731,7 @@ func finish_animations(chrono: int) -> void:
 		hole_sprite.queue_free();
 	hole_sprites.clear();
 	
-	hpviewer.update_hp(player.hp, player.hp_max); #here it is correct to just do it
+	hpviewer.update_hp(player.hp, player.hp_max, Chrono.TIMELESS); #here it is correct to just do it
 
 func adjust_meta_turn(amount: int, chrono: int) -> void:
 	meta_turn += amount;
