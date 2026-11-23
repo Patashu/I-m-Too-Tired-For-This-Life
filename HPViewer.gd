@@ -18,6 +18,7 @@ func reset() -> void:
 		position = gamelogic.terrainmap.position+Vector2(0, -16);
 	else:
 		position = gamelogic.terrainmap.position+Vector2(8, 2);
+	scale = gamelogic.terrainmap.scale;
 	hp = gamelogic.player.hp;
 	hp_max = gamelogic.player.hp_max;
 	for slot in hpslots.get_children():
