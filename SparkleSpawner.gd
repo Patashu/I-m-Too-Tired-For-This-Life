@@ -5,6 +5,8 @@ var sparkle_timer = 0;
 var sparkle_timer_max = 0.1;
 var end = 1;
 var color = Color("F5FBFF");
+var scale_mult = 1.0;
+var pos_mod = Vector2(0, 0);
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -26,7 +28,9 @@ func _process(delta: float) -> void:
 			sprite.position = self.position + Vector2(gamelogic.rng.randf_range(-12, 12), gamelogic.rng.randf_range(-12, 12));
 		sprite.frame = 0;
 		sprite.centered = true;
-		sprite.scale = Vector2(0.25, 0.25);
+		sprite.scale = Vector2(0.25, 0.25)*scale_mult;
+		sprite.position *= scale_mult;
+		sprite.position += pos_mod;
 		sprite.modulate = color;
 		parent.add_child(sprite)
 	if (sparkle_timer > end):

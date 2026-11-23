@@ -21,8 +21,27 @@ func _ready():
 func fill(new_state: bool, chrono: int):
 	if (new_state and !full):
 		texture = preload("res://assets/heart_full.png");
+		if (chrono == 0):
+			#sparkles
+			var rng = gamelogic.rng;
+			var sparklespawner = Node2D.new();
+			sparklespawner.script = preload("res://SparkleSpawner.gd");
+			self.add_child(sparklespawner);
+			sparklespawner.color = bubble_color;
+			sparklespawner.scale_mult = 0.4;
+			sparklespawner.pos_mod = Vector2(8, 8);
+			sparklespawner.sparkle_timer_max = 0.2;
+			sparklespawner.sparkle_timer = rng.randf_range(0.0, sparklespawner.sparkle_timer_max);
+			sparklespawner.end = 0.9;
+			#flash
+			self.modulate = Color(2, 2, 2, 1);
 	elif (!new_state and full):
 		texture = preload("res://assets/heart_empty.png");
+		# finish sparkles/flash
+		self.modulate = Color(1, 1, 1, 1);
+		for child in get_children():
+			if child is SparkleSpawner:
+				child.queue_free();
 		if (chrono == 0):
 			#spray dust
 			var rng = gamelogic.rng;
@@ -46,6 +65,13 @@ func fill(new_state: bool, chrono: int):
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
+	if (modulate.r > 1.0):
+		modulate.r -= delta*4;
+		if (modulate.r < 1.0):
+			modulate.r = 1.0;
+		modulate.b = modulate.r;
+		modulate.g = modulate.r;
+	
 	var rng = gamelogic.rng;
 	for child in get_children():
 		if child is Fizz:
