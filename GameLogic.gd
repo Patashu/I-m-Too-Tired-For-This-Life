@@ -1730,6 +1730,8 @@ func finish_animations(chrono: int) -> void:
 	for hole_sprite in hole_sprites.values():
 		hole_sprite.queue_free();
 	hole_sprites.clear();
+	
+	hpviewer.update_hp(player.hp, player.hp_max); #here it is correct to just do it
 
 func adjust_meta_turn(amount: int, chrono: int) -> void:
 	meta_turn += amount;
