@@ -1097,14 +1097,14 @@ func make_actors() -> void:
 			terrain_layers[i].set_cellv(player_tile, -1);
 			make_player(player_tile, i, Chrono.TIMELESS);
 	
-	# find goals and goal-ify them
-	# (Forever Wonder Colour: do this after so it layers under player)
-	find_goals();
-	
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.CRYSTAL, Strength.LIGHT, false);
 	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.IRON, Strength.WOODEN, false);
+	
+	# find goals and goal-ify them
+	# (Forever Wonder Colour: do this after so it layers under everyone)
+	find_goals();
 
 func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
 	var old_player = player;
@@ -1132,7 +1132,7 @@ func find_goals() -> void:
 			goal.pos = tile;
 			goal.position = terrainmap.map_to_world(goal.pos) + Vector2(cell_size/2, cell_size/2);
 			goals.append(goal);
-			add_actor_or_goal_at_appropriate_layer(goal, i);
+			add_actor_or_goal_at_appropriate_layer_at_back(goal, i);
 			goal.update_graphics();
 	
 func add_actor_or_goal_at_appropriate_layer(thing: Sprite, i: int) -> void:
