@@ -346,7 +346,7 @@ func _ready() -> void:
 
 func time_to_start() -> void:
 	pass
-	play_sound("introfwc");
+	#play_sound("introfwc");
 	current_track = -1;
 	target_track = 0;
 	fadeout_timer = 0.0;
@@ -1118,6 +1118,8 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	if (chrono == Chrono.MOVE):
 		add_undo_event([Undo.make_player, old_player]);
 		hpviewer.update_hp(player.hp, player.hp_max); #TODO: needs to be an animation so it can be delayed
+	# move Malas to the top of the layer
+	player.get_parent().move_child(player, player.get_parent().get_child_count()-1);
 
 func find_goals() -> void:
 	var layers = get_used_cells_by_id_all_layers(Tiles.Win);

@@ -347,45 +347,48 @@ func _process(delta: float) -> void:
 				else:
 					is_done = false;
 			7: #intro
+				is_done = true;
 				visible = true;
-				animation_timer_max = current_animation[1];
-				animation_timer += delta;
-				if (animation_timer > animation_timer_max):
-					region_enabled = false;
-					is_done = true;
-					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					update_graphics();
-				else:
-					self.texture = preload("res://assets/player_spritesheet.png");
-					frame = 0;
-					hframes = 1;
-					vframes = 1;
-					region_enabled = true;
-					var xx = 1+int(animation_timer*14)%10;
-					region_rect = Rect2(16*xx, 16*2, 16, 16*(animation_timer/animation_timer_max));
-					offset = Vector2(8, 8+8*(1-(animation_timer/animation_timer_max)))
-					is_done = false;
+				update_graphics();
+#				animation_timer_max = current_animation[1];
+#				animation_timer += delta;
+#				if (animation_timer > animation_timer_max):
+#					region_enabled = false;
+#					is_done = true;
+#					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+#					update_graphics();
+#				else:
+#					self.texture = preload("res://assets/player_spritesheet.png");
+#					frame = 0;
+#					hframes = 1;
+#					vframes = 1;
+#					region_enabled = true;
+#					var xx = 1+int(animation_timer*14)%10;
+#					region_rect = Rect2(16*xx, 16*2, 16, 16*(animation_timer/animation_timer_max));
+#					offset = Vector2(8, 8+8*(1-(animation_timer/animation_timer_max)))
+#					is_done = false;
 			8: #outro
-				visible = true;
-				animation_timer_max = current_animation[1];
-				animation_timer += delta;
-				if (animation_timer > animation_timer_max):
-					region_enabled = false;
-					is_done = true;
-					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					update_graphics();
-					visible = false;
-					self.modulate = Color(1, 1, 1, 0);
-				else:
-					self.texture = preload("res://assets/player_spritesheet.png");
-					frame = 0;
-					hframes = 1;
-					vframes = 1;
-					region_enabled = true;
-					var xx = 1+int(animation_timer*10)%10;
-					region_rect = Rect2(16*xx, 16*0, 16, 16*(1-(animation_timer/animation_timer_max)));
-					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
-					is_done = false;
+				is_done = true;
+				visible = false;
+#				animation_timer_max = current_animation[1];
+#				animation_timer += delta;
+#				if (animation_timer > animation_timer_max):
+#					region_enabled = false;
+#					is_done = true;
+#					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+#					update_graphics();
+#					visible = false;
+#					self.modulate = Color(1, 1, 1, 0);
+#				else:
+#					self.texture = preload("res://assets/player_spritesheet.png");
+#					frame = 0;
+#					hframes = 1;
+#					vframes = 1;
+#					region_enabled = true;
+#					var xx = 1+int(animation_timer*10)%10;
+#					region_rect = Rect2(16*xx, 16*0, 16, 16*(1-(animation_timer/animation_timer_max)));
+#					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
+#					is_done = false;
 			9: #change_hp
 				is_done = true; #TODO
 			10: #death
