@@ -7,3 +7,8 @@
 texture = ExtResource( 1 )
 centered = false
 script = ExtResource( 2 )
+
+[node name="HeartArea" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="HeartArea"]
+polygon = PoolVector2Array( 7, 5, 9, 5, 11, 3, 12, 3, 14, 4, 14, 6, 13, 10, 9, 14, 7, 14, 3, 10, 2, 6, 2, 4, 4, 3, 5, 3 )

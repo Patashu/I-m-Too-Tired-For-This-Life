@@ -1,4 +1,4 @@
-extends Sprite
+extends Node2D
 class_name FadingSprite
 
 var fadeout_timer = 0;

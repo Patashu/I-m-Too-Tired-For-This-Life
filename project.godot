@@ -39,10 +39,15 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://Controls.gd"
 }, {
-"base": "Sprite",
+"base": "Node2D",
 "class": "FadingSprite",
 "language": "GDScript",
 "path": "res://FadingSprite.gd"
+}, {
+"base": "Area2D",
+"class": "Fizz",
+"language": "GDScript",
+"path": "res://Fizz.gd"
 }, {
 "base": "Label",
 "class": "FloatingText",
@@ -207,6 +212,7 @@ _global_script_class_icons={
 "BindingButton": "",
 "Controls": "",
 "FadingSprite": "",
+"Fizz": "",
 "FloatingText": "",
 "GainInsightModalPrompt": "",
 "GameLogic": "",

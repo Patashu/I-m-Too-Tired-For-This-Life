@@ -1,7 +1,7 @@
 extends Node2D
 class_name HPViewer
 
-onready var gamelogic = get_tree().get_root().find_node("GameLogic", true, false); #has to be different?
+onready var gamelogic = get_tree().get_root().find_node("GameLogic", true, false);
 var hp = 3;
 var hp_max = 3;
 var yy = -16;
