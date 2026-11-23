@@ -17,7 +17,12 @@ func reset() -> void:
 	if (gamelogic.is_custom):
 		position = gamelogic.terrainmap.position+Vector2(0, -16);
 	else:
-		position = gamelogic.terrainmap.position+Vector2(8, 2);
+		position = gamelogic.terrainmap.position+Vector2(16, 4);
+	# just so it doesn't start off-screen or colliding with the level name
+	if (position.y < 12):
+		position.y = 12;
+	if (position.x < 0):
+		position.x = 0;
 	scale = gamelogic.terrainmap.scale;
 	hp = gamelogic.player.hp;
 	hp_max = gamelogic.player.hp_max;

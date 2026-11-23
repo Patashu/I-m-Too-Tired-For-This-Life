@@ -136,8 +136,8 @@ var authors_replay : String = "";
 var level_author : String = "";
 var map_x_max : int = 0;
 var map_y_max : int = 0;
-var map_x_max_max : int = 31; # can change these if I want to adjust hori/vertical scrolling
-var map_y_max_max : int = 15;
+var map_x_max_max : int = 32; # can change these if I want to adjust hori/vertical scrolling
+var map_y_max_max : int = 18;
 var terrain_layers : Array = []
 var voidlike_puzzle : bool = false;
 
@@ -1186,13 +1186,13 @@ func calculate_map_size() -> void:
 	checkerboard.rect_scale = terrainmap.scale;
 	if (terrainmap.scale == Vector2(2.0, 2.0)):
 		terrainmap.position.x = (map_x_max_max-map_x_max*2)*(cell_size/2)-8;
-		terrainmap.position.y = (map_y_max_max-map_y_max*2)*(cell_size/2)+12;
+		terrainmap.position.y = (map_y_max_max-map_y_max*2)*(cell_size/2)-5;
 	elif (terrainmap.scale == Vector2(0.5, 0.5)):
 		terrainmap.position.x = (map_x_max_max-map_x_max*0.5)*(cell_size/2)-8;
-		terrainmap.position.y = (map_y_max_max-map_y_max*0.5)*(cell_size/2)+12;
+		terrainmap.position.y = (map_y_max_max-map_y_max*0.5)*(cell_size/2)-5;
 	else:
 		terrainmap.position.x = (map_x_max_max-map_x_max)*(cell_size/2)-8;
-		terrainmap.position.y = (map_y_max_max-map_y_max)*(cell_size/2)+12;
+		terrainmap.position.y = (map_y_max_max-map_y_max)*(cell_size/2)-5;
 	underterrainfolder.position = terrainmap.position;
 	actorsfolder.position = terrainmap.position;
 	underactorsparticles.position = terrainmap.position;
