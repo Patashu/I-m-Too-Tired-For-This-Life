@@ -18,6 +18,8 @@ func reset() -> void:
 		position = gamelogic.terrainmap.position+Vector2(0, -16);
 	else:
 		position = gamelogic.terrainmap.position+Vector2(16, 4);
+		if (gamelogic.in_insight_level):
+			position -= Vector2(6, 3);
 	# just so it doesn't start off-screen or colliding with the level name
 	if (position.y < 12):
 		position.y = 12;
