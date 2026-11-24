@@ -327,6 +327,7 @@ func _process(delta: float) -> void:
 				else:
 					is_done = false;
 			7: #intro
+				gamelogic.Shade.on = false;
 				is_done = true;
 				visible = true;
 				update_graphics();
@@ -376,6 +377,7 @@ func _process(delta: float) -> void:
 			9: #change_hp
 				is_done = true; #TODO
 			10: #spin
+				gamelogic.Shade.on = true;
 				animation_timer_max = current_animation[1];
 				animation_timer += delta;
 				if (animation_timer > animation_timer_max):
