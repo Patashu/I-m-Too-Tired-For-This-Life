@@ -28,14 +28,16 @@ var animation_frame = 0;
 var animations : Array = [];
 var facing_dir : Vector2 = Vector2.DOWN;
 # animated sprites logic
-var slow_mo = 1.8;
+var slow_mo = 2.0;
 var bump_slowdown = 1.0;
 var frame_timer : float = 0.0;
 var frame_timer_max : float = 0.033*slow_mo;
 var moving : Vector2 = Vector2.ZERO;
 var exerting : bool = false;
 var movement_parity : bool = false;
-var walk_cycle_length : int = -1;
+var walk_cycle_length : int = 3;
+var player_hframes : int = 6;
+var player_vframes : int = 5;
 # transient multi-push/multi-fall state:
 # basically, things that move become non-colliding until the end of the multi-push/fall tick they're
 # a part of, so other things that shared their tile can move with them
@@ -66,8 +68,8 @@ func get_next_texture() -> Texture:
 			if broken:
 				return null;
 			else:
-				hframes = 1;
-				vframes = 4;
+				hframes = player_hframes;
+				vframes = player_vframes;
 				return preload("res://assets/player_spritesheet_malas.png");
 		
 		Name.StoneBlock:
@@ -104,48 +106,24 @@ func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:
 	match texture:
 		preload("res://assets/player_spritesheet_malas.png"):
 			# Malas (ITTFTL) logic
-			hframes = 1;
-			vframes = 4;
+			hframes = player_hframes;
+			vframes = player_vframes;
 			match (facing_dir_at_the_time):
 				Vector2.DOWN:
-					frame = 2;
+					frame = hframes*2;
 				Vector2.UP:
-					frame = 3;
+					frame = hframes*3;
 				Vector2.LEFT:
-					frame = 1;
+					frame = hframes*1;
 				Vector2.RIGHT:
-					frame = 0;
-			# Voyel (FWC) logic
-#			hframes = 11;
-#			vframes = 6;
-#			var old_walk_cycle_length = float(walk_cycle_length);
-#			match (facing_dir_at_the_time):
-#				Vector2.DOWN:
-#					frame = 0;
-#					flip_h = false;
-#					walk_cycle_length = 10;
-#				Vector2.UP:
-#					frame = hframes*2;
-#					flip_h = false;
-#					walk_cycle_length = 10;
-#				Vector2.LEFT:
-#					frame = hframes*4;
-#					flip_h = true;
-#					walk_cycle_length = 6;
-#				Vector2.RIGHT:
-#					frame = hframes*4;
-#					flip_h = false;
-#					walk_cycle_length = 6;
-#			base_frame = frame;
-#			# be at the same point in the new walk cycle
-#			animation_frame = int(animation_frame*walk_cycle_length/old_walk_cycle_length);
-#			if (animation_frame > walk_cycle_length):
-#					animation_frame = 0;
+					frame = hframes*0;
+			base_frame = frame;
 		_:
 			if (hframes != 1 or vframes != 1): #just transmuted from being a player
 				hframes = 1;
 				vframes = 1;
 				frame = 0;
+				base_frame = 0;
 				animation_frame = 0;
 				flip_h = false;
 			
@@ -194,25 +172,28 @@ func _process(delta: float) -> void:
 #
 	
 	#animated sprites
-#	if actorname == Name.Player and hframes > 1:
-#		if moving != Vector2.ZERO:
-#			frame_timer += delta;
-#			# walk cycle
-#			# was: frame_timer_max*bump_slowdown
-#			# new one is so we do exactly half a walk cycle per step
-#			if (frame_timer > animation_timer_max/(walk_cycle_length/2)*0.9):
-#				frame_timer -= animation_timer_max/(walk_cycle_length/2)*0.9;
-#				animation_frame += 1;
-#				if (animation_frame >= walk_cycle_length):
-#					animation_frame = 0;
-#			var adjusted_frame = animation_frame;
-#			# push cycle
-#			if (exerting):
-#				adjusted_frame += hframes;
-#			frame = base_frame + adjusted_frame + 1;
-#		else:
-#			animation_frame = 0;
-#			frame = base_frame;
+	if actorname == Name.Player and hframes > 1:
+		if moving != Vector2.ZERO:
+			frame_timer += delta;
+			# walk cycle
+			# I think Malas wants to do his full animation per step because it's only 4 frames
+			# (really it's only 3, I don't think we arrive at rest until the end?)
+			# (*1.1 is so we don't have an extra kick at the end, I think)
+			# (no wait that was a bug with how movement parity worked, let me retest...)
+			var animation_frame_to_adjusted_frame = [1, 0, 2, 0];
+			if (frame_timer > animation_timer_max/(walk_cycle_length)*1.0):
+				frame_timer -= animation_timer_max/(walk_cycle_length)*1.0;
+				animation_frame += 1;
+				if (animation_frame >= animation_frame_to_adjusted_frame.size()):
+					animation_frame = 0;
+			var adjusted_frame = animation_frame_to_adjusted_frame[animation_frame];
+			# push cycle
+			if (exerting):
+				adjusted_frame += hframes/2;
+			frame = base_frame + adjusted_frame;
+		else:
+			animation_frame = 0;
+			frame = base_frame;
 			
 #	elif actorname == Name.WonderBlock or actorname == Name.WhiteBlock:
 #		if moving != Vector2.ZERO:
@@ -268,7 +249,6 @@ func _process(delta: float) -> void:
 				if (animation_timer == 0):
 					frame_timer = 0;
 					if (movement_parity):
-						animation_frame = walk_cycle_length/2;
 						movement_parity = false;
 					else:
 						movement_parity = true;
@@ -295,7 +275,6 @@ func _process(delta: float) -> void:
 						# was 2.0
 						bump_slowdown = 2.0;
 						if (movement_parity):
-							animation_frame = walk_cycle_length / 2;
 							movement_parity = false;
 						else:
 							movement_parity = true;
@@ -407,7 +386,7 @@ func _process(delta: float) -> void:
 					var sprite = Sprite.new();
 					sprite.set_script(preload("res://FadingSprite.gd"));
 					sprite.texture = preload("res://assets/dust.png")
-					sprite.hframes = 8;
+					sprite.hframes = 7;
 					sprite.vframes = 1;
 					sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
 					sprite.fadeout_timer_max = 0.4;
