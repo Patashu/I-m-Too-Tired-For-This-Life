@@ -379,10 +379,12 @@ func _process(delta: float) -> void:
 					var s = animation_frame_to_adjusted_frame.size();
 					var xx = int(animation_timer*s)%s;
 					xx = animation_frame_to_adjusted_frame[xx];
-					# xx and 2 are the co-ordinates in the spritesheet for going down for Malas.
-					# -2 for the rim of the downstairs, since that's what we want him to disappear into.\
-					region_rect = Rect2(16*xx, 16*2, 16, 16*(1-(animation_timer/animation_timer_max))-2);
-					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
+					# xx and 2 are the co-ordinates in the spritesheet for going right for Malas.
+					# -2 for the rim of the downstairs, since that's what we want him to disappear into.
+					# (this technically has a bug where Malas will clip under the stairs briefly...)
+					# (But it went away when I went diagonal. Problem solved???)
+					region_rect = Rect2(16*xx, 16*0, 16*(1-(animation_timer/animation_timer_max))-2, 16*(1-(animation_timer/animation_timer_max))-2);
+					offset = Vector2(8+8*((animation_timer/animation_timer_max)), 8+8*((animation_timer/animation_timer_max)))
 					is_done = false;
 			9: #change_hp
 				is_done = true; #TODO
