@@ -8,23 +8,22 @@
 script = ExtResource( 3 )
 
 [node name="Holder" type="Label" parent="."]
-margin_left = 138.0
-margin_top = 88.0
-margin_right = 358.0
-margin_bottom = 198.0
+margin_left = 144.0
+margin_top = 108.0
+margin_right = 364.0
+margin_bottom = 159.0
 theme = ExtResource( 2 )
 custom_styles/normal = ExtResource( 1 )
-text = "That orange block I walked past was super pretty...~
-But, ow. My head hurts after I staggered into that stone block.
-What was I thinking would happen? I feel a bit dizzy..."
+text = "OK, that's enough block pushing for...
+...now..."
 align = 1
 autowrap = true
 
 [node name="OkButton" type="Button" parent="Holder"]
-margin_left = 42.0
-margin_top = 88.0
-margin_right = 174.0
-margin_bottom = 103.0
-text = "Maybe this flower will help"
+margin_left = 43.0
+margin_top = 29.0
+margin_right = 175.0
+margin_bottom = 44.0
+text = "Uh Oh"
 
 [node name="Pointer" type="Sprite" parent="Holder"]

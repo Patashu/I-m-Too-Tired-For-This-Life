@@ -1410,6 +1410,11 @@ is_move: bool = false, can_push: bool = true) -> int:
 					
 		# this horrible filthy state leaking hack won't compromise me later. right?
 		if (end_kill and actor == player):
+			if (!has_seen_ko):
+				var a = preload("res://Lore2.tscn").instance();
+				# hack because we want this to happen after the push sfx and move take place, which is one frame later
+				call_deferred("add_to_ui_stack", a);
+				#add_to_ui_stack(a);
 			end_kill = false;
 			# let everything else finish first
 			animation_substep(chrono);
