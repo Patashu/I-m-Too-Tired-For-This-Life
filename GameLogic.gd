@@ -1004,9 +1004,9 @@ func intro_hop() -> void:
 	player.visible = false;
 	if (!first_intro):
 		first_intro = true;
-		add_to_animation_server(player, [Anim.intro, true]);
+		add_to_animation_server(player, [Anim.intro, true, false]);
 	else:
-		add_to_animation_server(player, [Anim.intro, false]);
+		add_to_animation_server(player, [Anim.intro, false, false]);
 
 func show_button(button: Button) -> void:
 	if (!button.visible):
@@ -1435,8 +1435,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 			# make a new player
 			make_player(old_pos, player.layer, Chrono.MOVE);
 			if (!has_seen_ko):
-				add_to_animation_server(player, [Anim.stall, 1.0]);
-			add_to_animation_server(player, [Anim.intro, true]);
+				add_to_animation_server(player, [Anim.stall, 2.56]);
+			add_to_animation_server(player, [Anim.intro, true, true]);
 			animation_substep(chrono);
 
 		return success;
