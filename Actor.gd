@@ -347,27 +347,30 @@ func _process(delta: float) -> void:
 #					offset = Vector2(8, 8+8*(1-(animation_timer/animation_timer_max)))
 #					is_done = false;
 			8: #outro
-				is_done = true;
-				visible = false;
-#				animation_timer_max = current_animation[1];
-#				animation_timer += delta;
-#				if (animation_timer > animation_timer_max):
-#					region_enabled = false;
-#					is_done = true;
-#					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-#					update_graphics();
-#					visible = false;
-#					self.modulate = Color(1, 1, 1, 0);
-#				else:
-#					self.texture = preload("res://assets/player_spritesheet.png");
-#					frame = 0;
-#					hframes = 1;
-#					vframes = 1;
-#					region_enabled = true;
-#					var xx = 1+int(animation_timer*10)%10;
-#					region_rect = Rect2(16*xx, 16*0, 16, 16*(1-(animation_timer/animation_timer_max)));
-#					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
-#					is_done = false;
+				animation_timer_max = current_animation[1];
+				animation_timer += delta;
+				if (animation_timer > animation_timer_max):
+					region_enabled = false;
+					is_done = true;
+					offset = Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+					update_graphics();
+					visible = false;
+					self.modulate = Color(1, 1, 1, 0);
+				else:
+					self.texture = preload("res://assets/player_spritesheet_malas.png");
+					frame = 0;
+					hframes = 1;
+					vframes = 1;
+					region_enabled = true;
+					var animation_frame_to_adjusted_frame = [1, 0, 2, 0];
+					var s = animation_frame_to_adjusted_frame.size();
+					var xx = int(animation_timer*s)%s;
+					xx = animation_frame_to_adjusted_frame[xx];
+					# xx and 2 are the co-ordinates in the spritesheet for going down for Malas.
+					# -2 for the rim of the downstairs, since that's what we want him to disappear into.\
+					region_rect = Rect2(16*xx, 16*2, 16, 16*(1-(animation_timer/animation_timer_max))-2);
+					offset = Vector2(8, 8+8*((animation_timer/animation_timer_max)))
+					is_done = false;
 			9: #change_hp
 				is_done = true; #TODO
 			10: #death
