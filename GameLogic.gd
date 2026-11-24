@@ -93,8 +93,8 @@ enum Anim {
 	intro, #7
 	outro, #8
 	change_hp, #9
-	death, #10
-	respawn, #11
+	spin, #10
+	ko, #11
 	fall, #12
 }
 
@@ -191,6 +191,9 @@ var ui_stack : Array = [];
 var ready_done : bool = false;
 var using_controller : bool = false;
 var hoping_to_restart_music : bool = false;
+
+# tutorial stuff
+var has_seen_ko : bool = false;
 
 #UI defaults
 var win_label_default_y : float = 113.0;
@@ -927,6 +930,8 @@ func refresh_puzzles_completed() -> void:
 var has_holes : bool = false;
 
 func ready_map() -> void:
+	# ummm just in case...
+	end_kill = false;
 	won = false;
 	end_lose();
 	lost_speaker.stop();
@@ -1115,9 +1120,9 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.heaviness = Heaviness.IRON;
 	player.strength = Strength.LIGHT;
 	player.update_graphics();
+	player.visible = false;
 	if (chrono == Chrono.MOVE):
 		add_undo_event([Undo.make_player, old_player]);
-		hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be an animation so it can be delayed
 	# move Malas to the top of the layer
 	player.get_parent().move_child(player, player.get_parent().get_child_count()-1);
 
@@ -1343,6 +1348,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 		var terrain = terrain_in_tile(actor.pos, actor, Chrono.MOVE);
 	return result;
 
+var end_kill : bool = false;
+
 func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
 is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
@@ -1385,10 +1392,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be an animation so it can be delayed
 					if (player.hp <= 0):
 						# kill the current player
-						set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
-						# make a new player
-						make_player(player.pos, player.layer, Chrono.MOVE);
-		
+						end_kill = true;
+						
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		
 		# hole check
@@ -1402,6 +1407,27 @@ is_move: bool = false, can_push: bool = true) -> int:
 					var greenness = Greenness.Mundane;
 					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, Tiles.Floor);
 					break;
+					
+		# this horrible filthy state leaking hack won't compromise me later. right?
+		if (end_kill and actor == player):
+			end_kill = false;
+			# let everything else finish first
+			animation_substep(chrono);
+			var spin_time = 1.0;
+			var ko_time = 0.8;
+			if (has_seen_ko):
+				spin_time /= 3;
+				ko_time /= 3;
+			add_to_animation_server(player, [Anim.spin, spin_time]);
+			add_to_animation_server(player, [Anim.ko, ko_time]);
+			set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
+			animation_substep(chrono);
+			# make a new player
+			make_player(old_pos, player.layer, Chrono.MOVE);
+			if (!has_seen_ko):
+				add_to_animation_server(player, [Anim.stall, 1.0]);
+			add_to_animation_server(player, [Anim.intro, 1.0]);
+			animation_substep(chrono);
 
 		return success;
 	elif (success != Success.Yes):
@@ -2279,8 +2305,11 @@ func authors_replay() -> void:
 		
 	update_info_labels();
 	
+func tutorial_complete() -> void:
+	has_seen_ko = true;
+	
 func toggle_replay() -> void:
-	#tutorial_complete = true;
+	tutorial_complete();
 	meta_undo_a_restart_mode = false;
 	unit_test_mode = false;
 	if (doing_replay):
@@ -2756,7 +2785,7 @@ func gain_insight() -> void:
 			return;
 	
 	if (has_insight_level):
-		#tutorial_complete = true;
+		tutorial_complete();
 		end_replay(); #not sure why Unwin needs this but ET didn't?
 		if (in_insight_level):
 			in_insight_level = false;
@@ -2914,9 +2943,7 @@ func load_custom_level(custom: String) -> void:
 	if level == null:
 		return;
 	
-#	tutorial_complete = true;
-#	lore2_shown = true;
-#	lore3_shown = true;
+	tutorial_complete();
 	
 	is_custom = true;
 	in_insight_level = false;

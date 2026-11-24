@@ -4,6 +4,8 @@ class_name PingPongSprite
 var frame_timer = 0;
 var frame_timer_max = 0.1;
 var has_ping_ponged = false;
+var fadeout_timer = 0;
+var fadeout_timer_max = 1;
 var velocity = Vector2.ZERO;
 
 # Called when the node enters the scene tree for the first time.
@@ -24,6 +26,11 @@ func _process(delta: float) -> void:
 				frame += 1;
 		if has_ping_ponged:
 			if frame == 0:
-				queue_free();
+				has_ping_ponged = false;
 			else:
 				frame -= 1;
+	fadeout_timer += delta;
+	if (fadeout_timer > fadeout_timer_max):
+		queue_free();
+	else:
+		self.modulate.a = 1-fadeout_timer/fadeout_timer_max;

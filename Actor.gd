@@ -143,6 +143,7 @@ func afterimage() -> void:
 	gamelogic.afterimage(self);
 
 func _process(delta: float) -> void:
+	
 	# sparkles
 #	if (actorname == Name.WonderBlock or actorname == Name.WhiteBlock):
 #		sparkle_timer += delta;
@@ -329,6 +330,24 @@ func _process(delta: float) -> void:
 				is_done = true;
 				visible = true;
 				update_graphics();
+				gamelogic.undo_effect_color = gamelogic.meta_color;
+				afterimage();
+				gamelogic.hpviewer.update_hp(hp, hp_max, 0);
+				for i in range(10):
+					var sprite = Sprite.new();
+					sprite.set_script(preload("res://PingPongSprite.gd"));
+					sprite.texture = preload("res://assets/magic_mote.png")
+					sprite.hframes = 3;
+					sprite.vframes = 1;
+					sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
+					if (gamelogic.rng.randf_range(0.0, 1.0) > 0.5):
+						sprite.has_ping_ponged = true;
+					sprite.fadeout_timer_max = 1.0;
+					sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
+					sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+					sprite.centered = true;
+					sprite.modulate = Color("F8E5D7");
+					gamelogic.overactorsparticles.add_child(sprite);
 			8: #outro
 				animation_timer_max = current_animation[1];
 				animation_timer += delta;
@@ -356,10 +375,45 @@ func _process(delta: float) -> void:
 					is_done = false;
 			9: #change_hp
 				is_done = true; #TODO
-			10: #death
-				is_done = true; #TODO
-			11: #rebirth
-				is_done = true; #TODO
+			10: #spin
+				animation_timer_max = current_animation[1];
+				animation_timer += delta;
+				if (animation_timer > animation_timer_max):
+					is_done = true;
+				else:
+					is_done = false;
+				var animation_frame_to_adjusted_frame = [0, 2, 1, 3];
+				var s = animation_frame_to_adjusted_frame.size();
+				var repeats = 3.0;
+				var xx = int((animation_timer/(animation_timer_max/repeats))*s)%s;
+				xx = animation_frame_to_adjusted_frame[xx];
+				frame = hframes*xx;
+			11: #ko
+				animation_timer_max = current_animation[1];
+				animation_timer += delta;
+				if (animation_timer > animation_timer_max):
+					is_done = true;
+					gamelogic.has_seen_ko = true;
+					for i in range(10):
+						var sprite = Sprite.new();
+						sprite.set_script(preload("res://FadingSprite.gd"));
+						sprite.texture = preload("res://assets/dust.png")
+						sprite.hframes = 7;
+						sprite.vframes = 1;
+						sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
+						sprite.fadeout_timer_max = 1.0;
+						sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
+						sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+						sprite.centered = true;
+						sprite.modulate = Color("F8E5D7");
+						gamelogic.underterrainfolder.add_child(sprite);
+				else:
+					is_done = false;
+				var s = 2;
+				var xx = int((animation_timer/(animation_timer_max))*s);
+				xx = clamp(xx, 0, s-1);
+				xx = xx+hframes*4; #5th row
+				frame = xx;
 			12: #fall
 				gamelogic.play_sound("crashland");
 				var hole = null;
