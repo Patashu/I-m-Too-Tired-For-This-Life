@@ -327,6 +327,10 @@ func _process(delta: float) -> void:
 				else:
 					is_done = false;
 			7: #intro
+				var sound = current_animation[1];
+				if (animation_timer == 0 and sound):
+					gamelogic.cut_sound();
+					gamelogic.play_sound("respawn");
 				gamelogic.Shade.on = false;
 				is_done = true;
 				visible = true;
@@ -377,6 +381,8 @@ func _process(delta: float) -> void:
 			9: #change_hp
 				is_done = true; #TODO
 			10: #spin
+				if (animation_timer == 0):
+					gamelogic.play_sound("spin");
 				gamelogic.Shade.on = true;
 				animation_timer_max = current_animation[1];
 				animation_timer += delta;
@@ -394,6 +400,8 @@ func _process(delta: float) -> void:
 				animation_timer_max = current_animation[1];
 				animation_timer += delta;
 				if (animation_timer > animation_timer_max):
+					gamelogic.cut_sound();
+					gamelogic.play_sound("ko");
 					is_done = true;
 					gamelogic.has_seen_ko = true;
 					for i in range(10):

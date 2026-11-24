@@ -1004,9 +1004,9 @@ func intro_hop() -> void:
 	player.visible = false;
 	if (!first_intro):
 		first_intro = true;
-		add_to_animation_server(player, [Anim.intro, 2.8]);
+		add_to_animation_server(player, [Anim.intro, true]);
 	else:
-		add_to_animation_server(player, [Anim.intro, 0.5]);
+		add_to_animation_server(player, [Anim.intro, false]);
 
 func show_button(button: Button) -> void:
 	if (!button.visible):
@@ -1212,7 +1212,12 @@ func update_targeter() -> void:
 	pass
 		
 func prepare_audio() -> void:
-	#new SFX
+	#ITTFTL SFX
+	sounds["respawn"] = preload("res://sfx/respawn.ogg");
+	sounds["spin"] = preload("res://sfx/spin.ogg");
+	sounds["ko"] = preload("res://sfx/ko.ogg");
+	
+	#FWC SFX
 	sounds["spliceflower"] = preload("res://sfx/spliceflower.ogg");
 	sounds["wonderchange"] = preload("res://sfx/wonderchange.ogg");
 	sounds["wonderend"] = preload("res://sfx/wonderend.ogg");
@@ -1431,7 +1436,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 			make_player(old_pos, player.layer, Chrono.MOVE);
 			if (!has_seen_ko):
 				add_to_animation_server(player, [Anim.stall, 1.0]);
-			add_to_animation_server(player, [Anim.intro, 1.0]);
+			add_to_animation_server(player, [Anim.intro, true]);
 			animation_substep(chrono);
 
 		return success;

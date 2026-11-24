@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/ko.ogg-b5b44cc123300fafce5d135a62abc087.oggstr"
+
+[deps]
+
+source_file="res://sfx/ko.ogg"
+dest_files=[ "res://.import/ko.ogg-b5b44cc123300fafce5d135a62abc087.oggstr" ]
+
+[params]
+
+loop=false
+loop_offset=0
