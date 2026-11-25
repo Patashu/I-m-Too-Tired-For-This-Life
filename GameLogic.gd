@@ -116,6 +116,7 @@ enum Tiles {
 	Corpse,
 	Heart,
 	Hole,
+	CrateGoal,
 }
 
 # information about the level
@@ -911,6 +912,7 @@ func refresh_puzzles_completed() -> void:
 			specific_puzzles_completed.push_back(false);
 
 var has_holes : bool = false;
+var has_crate_goals : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -968,8 +970,12 @@ func ready_map() -> void:
 			insight_level_scenes.append(load(insight_path));
 
 	has_holes = false;
+	has_crate_goals = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
+	if (any_layer_has_this_tile(Tiles.CrateGoal)):
+		has_crate_goals = true;
+			
 
 	calculate_map_size();
 	make_actors();
@@ -1815,7 +1821,19 @@ func adjust_meta_turn(amount: int, chrono: int) -> void:
 	
 func lock_goals() -> bool:
 	var locked = false;
-
+	if (has_crate_goals):
+		var crate_goals = get_used_cells_by_id_one_array(Tiles.CrateGoal);
+		for crate_goal in crate_goals:			
+			var crate_goal_satisfied = false;
+			for actor in actors:
+				if actor.pos == crate_goal and actor.actorname == Actor.Name.StoneBlock:
+					crate_goal_satisfied = true;
+					break;
+			if (!crate_goal_satisfied):
+				locked = true;
+				won = false;
+				break;
+	
 	for goal in goals:
 		if (locked):
 			goal.modulate.a = 0.5;
@@ -1832,11 +1850,11 @@ func check_won(chrono: int) -> void:
 		return
 	Shade.on = false;
 	
+	var goals = get_used_cells_by_id_one_array(Tiles.Win);
 	var on_goal = !player.broken and terrain_in_tile(player.pos, player, chrono).has(Tiles.Win);
 	
 	#check goal satisfaction
 	if (on_goal):
-		var goals = get_used_cells_by_id_one_array(Tiles.Win);
 		for goal in goals:
 			var this_goal_satisfied = false;
 			for actor in actors:
@@ -1844,12 +1862,16 @@ func check_won(chrono: int) -> void:
 					if (actor.pos == goal):
 						this_goal_satisfied = true;
 						break;
-			if (!this_goal_satisfied):			
+			if (!this_goal_satisfied):
 				on_goal = false;
 				break;
 	
 	#check crate goal satisfaction
 	locked = lock_goals();
+	
+	# crate goal only levels
+	if (has_crate_goals and goals.size() == 0):
+		on_goal = true;
 	
 	if (!locked and on_goal):
 		won = true;

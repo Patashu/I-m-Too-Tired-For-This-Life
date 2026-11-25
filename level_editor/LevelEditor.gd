@@ -11,6 +11,7 @@ enum Tiles {
 	Corpse,
 	Heart,
 	Hole,
+	CrateGoal,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -119,6 +120,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Corpse);
 	picker_array.append(Tiles.Heart);
 	picker_array.append(Tiles.Hole);
+	picker_array.append(Tiles.CrateGoal);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -464,6 +466,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
+		Tiles.CrateGoal:
+			text = "Block Goal: Prevents winning unless a Block is on top."
 	return text;
 	
 func picker_tooltip() -> void:
