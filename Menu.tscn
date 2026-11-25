@@ -8,10 +8,11 @@
 script = ExtResource( 3 )
 
 [node name="Holder" type="Label" parent="."]
-margin_left = 171.0
-margin_top = 84.0
-margin_right = 340.0
-margin_bottom = 244.0
+margin_left = 167.0
+margin_top = 74.0
+margin_right = 338.0
+margin_bottom = 235.0
+rect_pivot_offset = Vector2( 90, 148 )
 theme = ExtResource( 2 )
 custom_styles/normal = ExtResource( 1 )
 text = "I'm Too Tired For This Life b1"
@@ -31,7 +32,7 @@ margin_left = 78.0
 margin_top = 17.0
 margin_right = 160.0
 margin_bottom = 32.0
-focus_neighbour_top = NodePath("../HintButton")
+focus_neighbour_top = NodePath("../InsightButton2")
 focus_neighbour_right = NodePath("../OkButton")
 text = "Your Replay"
 
@@ -87,12 +88,10 @@ focus_neighbour_top = NodePath("../LevelEditorButton")
 text = "Controls"
 
 [node name="HintButton" type="Button" parent="Holder"]
-margin_left = 79.0
-margin_top = 139.0
+margin_left = 78.0
+margin_top = 124.0
 margin_right = 160.0
-margin_bottom = 154.0
-focus_neighbour_right = NodePath("../InsightButton")
-focus_neighbour_bottom = NodePath("../YourReplayButton")
+margin_bottom = 139.0
 text = "Rules Overview"
 
 [node name="SettingsButton" type="Button" parent="Holder"]
@@ -113,12 +112,22 @@ text = "Restart"
 
 [node name="InsightButton" type="Button" parent="Holder"]
 margin_left = 9.0
-margin_top = 139.0
+margin_top = 141.0
 margin_right = 74.0
-margin_bottom = 154.0
-focus_neighbour_left = NodePath("../HintButton")
+margin_bottom = 156.0
+rect_pivot_offset = Vector2( 50, 8 )
+focus_neighbour_left = NodePath("../InsightButton2")
 focus_neighbour_bottom = NodePath("../OkButton")
 text = "Gain Insight"
+
+[node name="InsightButton2" type="Button" parent="Holder"]
+margin_left = 78.0
+margin_top = 141.0
+margin_right = 160.0
+margin_bottom = 156.0
+focus_neighbour_right = NodePath("../InsightButton")
+focus_neighbour_bottom = NodePath("../YourReplayButton")
+text = "Gain Insight (2)"
 
 [node name="QuitGameButton" type="Button" parent="Holder"]
 margin_left = 78.0
@@ -133,7 +142,7 @@ text = "Quit Game"
 [node name="Label" type="Label" parent="Holder"]
 margin_left = 12.0
 margin_top = 126.0
-margin_right = 160.0
+margin_right = 73.0
 margin_bottom = 137.0
-text = "Stuck? Try these:"
+text = "Stuck? Try:"
 align = 1

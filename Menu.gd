@@ -17,6 +17,7 @@ onready var settingsbutton : Button = get_node("Holder/SettingsButton");
 onready var restartbutton : Button = get_node("Holder/RestartButton");
 onready var quitgamebutton : Button = get_node("Holder/QuitGameButton");
 onready var insightbutton : Button = get_node("Holder/InsightButton");
+onready var insightbutton2 : Button = get_node("Holder/InsightButton2");
 var is_web = false;
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _ready() -> void:
 	restartbutton.connect("pressed", self, "_restartbutton_pressed");
 	quitgamebutton.connect("pressed", self, "_quitgamebutton_pressed");
 	insightbutton.connect("pressed", self, "_insightbutton_pressed");
+	insightbutton2.connect("pressed", self, "_insightbutton2_pressed");
 	#IF YOU CHANGE THE NUMBER OF BUTTONS, CHANGE FOCUS NEIGHBOURS IN EDITOR TOO!!
 	
 	if (gamelogic.test_mode):
@@ -47,18 +49,20 @@ func _ready() -> void:
 		leveleditorbutton.add_stylebox_override("focus", stylebox);
 		leveleditorbutton.add_stylebox_override("disabled", stylebox);
 		leveleditorbutton.add_stylebox_override("normal", stylebox);
-		
-	if gamelogic.in_insight_level:
-		if gamelogic.has_remix.has(gamelogic.level_name) or gamelogic.level_name.find("(Remix)") >= 0:
-			insightbutton.text = "Lose Remix";
-		else:
-			insightbutton.text = "Lose Insight";
-	elif gamelogic.has_insight_level:
-		if gamelogic.has_remix.has(gamelogic.level_name):
-			insightbutton.text = "Gain Remix";
-		else:
-			insightbutton.text = "Gain Insight";
-	elif !gamelogic.has_insight_level:
+	
+	if gamelogic.in_insight_levels == 1:
+		insightbutton.text = "Lose Insight";
+		insightbutton2.text = "Gain Insight (2)";
+	elif gamelogic.in_insight_levels == 2:
+		insightbutton.text = "Gain Insight";
+		insightbutton2.text = "Lose Insight (2)";
+	else:
+		insightbutton.text = "Gain Insight";
+		insightbutton2.text = "Gain Insight (2)";
+	
+	if (gamelogic.has_insight_levels < 2):
+		insightbutton2.disabled = true;
+	if (gamelogic.has_insight_levels < 1):
 		insightbutton.disabled = true;
 		
 	if gamelogic.doing_replay:
@@ -171,7 +175,20 @@ func _insightbutton_pressed() -> void:
 		return;
 	
 	destroy();
-	gamelogic.gain_insight();
+	if (gamelogic.in_insight_levels == 1):
+		gamelogic.gain_insight(0);
+	else:
+		gamelogic.gain_insight(1);
+	
+func _insightbutton2_pressed() -> void:
+	if (gamelogic.ui_stack.size() > 0 and gamelogic.ui_stack[gamelogic.ui_stack.size() - 1] != self):
+		return;
+	
+	destroy();
+	if (gamelogic.in_insight_levels == 2):
+		gamelogic.gain_insight(0);
+	else:
+		gamelogic.gain_insight(2);
 	
 func _controlsbutton_pressed() -> void:
 	if (gamelogic.ui_stack.size() > 0 and gamelogic.ui_stack[gamelogic.ui_stack.size() - 1] != self):

@@ -125,9 +125,9 @@ var custom_string : String = "";
 var chapter : int = 0;
 var level_in_chapter : int = 0;
 var level_is_extra : bool = false;
-var in_insight_level : bool = false;
-var has_insight_level : bool = false;
-var insight_level_scene = null;
+var in_insight_levels : int = 0;
+var has_insight_levels : int = 0;
+var insight_level_scenes : Array = [];
 var level_number : int = 0
 var level_name : String = "Blah Blah Blah";
 var level_replay : String = "";
@@ -224,8 +224,6 @@ var level_list : Array = [];
 var level_filenames : Array = [];
 var level_names : Array = [];
 var level_extraness : Array = [];
-var has_remix : Dictionary = {};
-var insight_level_names : Dictionary = {};
 var chapter_names : Array = [];
 var chapter_skies : Array = [];
 var chapter_tracks : Array = [];
@@ -894,23 +892,6 @@ func initialize_level_list() -> void:
 		level_names.push_back(level_name);
 		level.queue_free();
 		
-	for i in range(level_list.size()):
-		var level_name = level_names[i];
-		var level_filename = level_filenames[i];
-		
-		# also learn which puzzles are remixes
-		var insight_path = "res://levels/insight/" + level_filename + "Insight.tscn";
-		if (ResourceLoader.exists(insight_path)):
-			var insight_level = load(insight_path).instance();
-			var insight_level_name = insight_level.get_node("LevelInfo").level_name;
-			if (insight_level_name.find("(Insight)")) >= 0:
-				pass
-			elif insight_level_name.find("(Remix)") >= 0 or insight_level_name.find("World's Smallest Puzzle") >= 0 or insight_level_name.find("Theory of Everything") >= 0 or insight_level_name.find("Board Ring B") >= 0:
-				has_remix[level_name] = true;
-				has_remix[insight_level_name] = true;
-			insight_level_names[level_name] = insight_level_name;
-			insight_level.queue_free();
-		
 	refresh_puzzles_completed();
 		
 func refresh_puzzles_completed() -> void:
@@ -970,13 +951,18 @@ func ready_map() -> void:
 		else:
 			authors_replay = annotated_authors_replay;
 			
-	has_insight_level = false;
-	insight_level_scene = null;
+	has_insight_levels = 0;
+	insight_level_scenes = [];
 	if (!is_custom):
 		var insight_path = "res://levels/insight/" + level_filenames[level_number] + "Insight.tscn";
 		if (ResourceLoader.exists(insight_path)):
-			has_insight_level = true;
-			insight_level_scene = load(insight_path);
+			has_insight_levels = 1;
+			insight_level_scenes.append(load(insight_path));
+		# just hardcode Insight2 for now, but a smart loop could be done if we go above that
+		insight_path = "res://levels/insight/" + level_filenames[level_number] + "Insight2.tscn";
+		if (ResourceLoader.exists(insight_path)):
+			has_insight_levels = 2;
+			insight_level_scenes.append(load(insight_path));
 
 	has_holes = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
@@ -1818,12 +1804,6 @@ func check_won(chrono: int) -> void:
 	
 	if (!locked and on_goal):
 		won = true;
-#		var just_showed_lore3 = false;
-#		if (!lore3_shown and !doing_replay and !in_insight_level):
-#			lore3_shown = true;
-#			just_showed_lore3 = true;
-#			var a = preload("res://Lore3.tscn").instance();
-#			add_to_ui_stack(a);
 		if (won and test_mode):
 			var level_info = terrainmap.get_node_or_null("LevelInfo");
 			if (level_info != null):
@@ -1846,7 +1826,7 @@ func check_won(chrono: int) -> void:
 				level_save_data["won"] = true;
 				levelstar.previous_modulate = Color(1, 1, 1, 0);
 				levelstar.flash();
-				if (!in_insight_level):
+				if (in_insight_levels == 0):
 					if (!is_custom):
 						puzzles_completed += 1;
 						if (level_is_extra):
@@ -1876,8 +1856,10 @@ func check_won(chrono: int) -> void:
 	if (won):
 		won_cooldown = 0;
 		var then = "Watch Replay"
-		if (in_insight_level):
+		if (in_insight_levels == 1):
 			then = "Lose Insight"
+		elif (in_insight_levels == 2):
+			then = "Lose Insight (2)"
 		elif !(doing_replay):
 			then += "\nOr try custom puzzles! (link in itch.io description)";
 		if !doing_replay:
@@ -2170,8 +2152,8 @@ func play_next_song() -> void:
 func load_level_direct(new_level: int) -> void:
 	is_custom = false;
 	end_replay();
-	in_insight_level = false;
-	has_insight_level = false;
+	in_insight_levels = 0;
+	has_insight_levels = 0;
 	var impulse = new_level - self.level_number;
 	load_level(impulse, true);
 	
@@ -2207,7 +2189,7 @@ func load_level(impulse: int, ignore_locked: bool = false) -> void:
 				break;
 			
 	if (impulse != 0):
-		in_insight_level = false;
+		in_insight_levels = 0;
 		save_file["level_number"] = level_number;
 		level_replay = "";
 		save_game();
@@ -2216,8 +2198,8 @@ func load_level(impulse: int, ignore_locked: bool = false) -> void:
 	if (is_custom):
 		load_custom_level(custom_string);
 		return;
-	if (impulse == 0 and has_insight_level and in_insight_level and insight_level_scene != null):
-		level = insight_level_scene.instance();
+	if (impulse == 0 and has_insight_levels > 0 and in_insight_levels > 0):
+		level = insight_level_scenes[in_insight_levels - 1].instance();
 	else:
 		level = level_list[level_number].instance();
 	levelfolder.remove_child(terrainmap);
@@ -2353,15 +2335,15 @@ func do_one_replay_turn() -> void:
 					level_replay = replay;
 				else:
 					unit_test_mode_do_second_pass = true;
-					if (has_insight_level and !in_insight_level):
-						gain_insight();
+					if (has_insight_levels > 0 and in_insight_levels == 0):
+						gain_insight(1); #todo: unit test gain_insight(2)
 					else:
 						load_level(1);
 						while (unit_test_blacklist.has(level_name)):
 							load_level(1);
 			else:
-				if (has_insight_level and !in_insight_level):
-					gain_insight();
+				if (has_insight_levels > 0 and in_insight_levels == 0):
+					gain_insight(1); #todo: unit test gain_insight(2)
 				else:
 					load_level(1);
 					while (unit_test_blacklist.has(level_name)):
@@ -2784,23 +2766,21 @@ func _input(event: InputEvent) -> void:
 				save_file["fullscreen"] = false;
 			setup_resolution();
 
-func gain_insight() -> void:
+func gain_insight(which_insight: int) -> void:
 	if (ui_stack.size() > 0):
 		return;
 	
-	if (has_insight_level and !unit_test_mode):
+	if (has_insight_levels >= which_insight and !unit_test_mode):
 		if (!save_file.has("gain_insight") or save_file["gain_insight"] != true):
 			var modal = preload("res://GainInsightModalPrompt.tscn").instance();
+			modal.which_insight = which_insight;
 			add_to_ui_stack(modal);
 			return;
 	
-	if (has_insight_level):
+	if (has_insight_levels >= which_insight):
 		tutorial_complete();
 		end_replay(); #not sure why Unwin needs this but ET didn't?
-		if (in_insight_level):
-			in_insight_level = false;
-		else:
-			in_insight_level = true;
+		in_insight_levels = which_insight;
 		level_replay = "";
 		load_level(0);
 		cut_sound();
@@ -2827,8 +2807,8 @@ func serialize_current_level() -> String:
 	# we now have to grab the original values for: terrain_layers, heavy_max_moves, light_max_moves
 	# has to be kept in sync with load_level/ready_map and any custom level logic we end up adding
 	var level = null;
-	if (has_insight_level and in_insight_level and insight_level_scene != null):
-		level = insight_level_scene.instance();
+	if (has_insight_levels > 0 and in_insight_levels > 0):
+		level = insight_level_scenes[in_insight_levels-1].instance();
 	else:
 		level = level_list[level_number].instance();
 		
@@ -2956,7 +2936,8 @@ func load_custom_level(custom: String) -> void:
 	tutorial_complete();
 	
 	is_custom = true;
-	in_insight_level = false;
+	has_insight_levels = 0;
+	in_insight_levels = 0;
 	custom_string = custom;
 	var level_info = level.get_node("LevelInfo");
 	level_name = level_info["level_name"];
@@ -3222,8 +3203,8 @@ func _process(delta: float) -> void:
 		
 		if (won and Input.is_action_just_pressed("ui_accept")):
 			# only thing you really can do for a one puzzle game
-			if (in_insight_level):
-				gain_insight();
+			if (in_insight_levels > 0):
+				gain_insight(0);
 			else:
 				start_saved_replay();
 			update_info_labels();
