@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=5 format=2]
 
 [ext_resource path="res://level_editor/LevelInfoEdit.gd" type="Script" id=1]
 [ext_resource path="res://default_styleboxtexture.tres" type="StyleBox" id=2]
 [ext_resource path="res://DefaultTheme.tres" type="Theme" id=3]
+[ext_resource path="res://AccessibleSpinBox.gd" type="Script" id=4]
 
 [node name="LevelInfoEdit" type="Node2D"]
 script = ExtResource( 1 )
@@ -54,6 +55,14 @@ margin_bottom = 88.0
 rect_pivot_offset = Vector2( -24, 8 )
 text = "Level Replay"
 
+[node name="Label8" type="Label" parent="Holder"]
+margin_left = 71.0
+margin_top = 102.0
+margin_right = 195.0
+margin_bottom = 113.0
+rect_pivot_offset = Vector2( -24, 8 )
+text = "Starting HP (0 to disable)"
+
 [node name="LevelName" type="TextEdit" parent="Holder"]
 margin_left = 8.0
 margin_top = 16.0
@@ -81,3 +90,11 @@ margin_bottom = 170.0
 rect_scale = Vector2( 0.5, 0.5 )
 
 [node name="Pointer" type="Sprite" parent="Holder"]
+
+[node name="StartingHP" type="SpinBox" parent="Holder"]
+margin_left = 8.0
+margin_top = 97.0
+margin_right = 65.0
+margin_bottom = 118.0
+value = 3.0
+script = ExtResource( 4 )

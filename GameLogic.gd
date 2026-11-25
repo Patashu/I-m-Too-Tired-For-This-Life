@@ -140,6 +140,7 @@ var map_x_max_max : int = 32; # can change these if I want to adjust hori/vertic
 var map_y_max_max : int = 18;
 var terrain_layers : Array = []
 var voidlike_puzzle : bool = false;
+var starting_hp : int = 3;
 
 # information about the actors and their state
 var player : Actor = null
@@ -186,6 +187,7 @@ var cell_size : int = 16;
 var undo_effect_strength : float = 0;
 var undo_effect_per_second : float = 0;
 var undo_effect_color : Color = Color(0, 0, 0, 0);
+var red_color : Color = Color("FD0E45");
 var meta_color : Color = Color("FE5A8F");
 var ui_stack : Array = [];
 var ready_done : bool = false;
@@ -945,6 +947,7 @@ func ready_map() -> void:
 		level_name = level_info.level_name;
 		level_author = level_info.level_author;
 		annotated_authors_replay = level_info.level_replay;
+		starting_hp = level_info.starting_hp;
 		if ("$" in annotated_authors_replay):
 			var authors_replay_parts = annotated_authors_replay.split("$");
 			authors_replay = authors_replay_parts[authors_replay_parts.size()-1];
@@ -1091,7 +1094,7 @@ func make_actors() -> void:
 	# crates
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.IRON, Strength.WOODEN, false);
+	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT, false);
 	
 	# find goals and goal-ify them
 	# (Forever Wonder Colour: do this after so it layers under everyone)
@@ -1100,8 +1103,10 @@ func make_actors() -> void:
 func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> void:
 	var old_player = player;
 	player = make_actor(Actor.Name.Player, player_tile, true, i);
-	player.hp = 3;
-	player.hp_max = 3;
+	player.hp_max = starting_hp;
+	if (is_instance_valid(old_player)):
+		player.hp_max = old_player.hp_max;
+	player.hp = player.hp_max;
 	player.facing_dir = Vector2.DOWN;
 	player.heaviness = Heaviness.IRON;
 	player.strength = Strength.LIGHT;
@@ -1216,6 +1221,7 @@ func prepare_audio() -> void:
 	
 	#old SFX still in use (afaik)
 	sounds["involuntarybumpother"] = preload("res://sfx/involuntarybumpother.ogg");
+	sounds["greentimecrystal"] = preload("res://sfx/greentimecrystal.ogg");
 	sounds["bump"] = preload("res://sfx/bump.ogg");
 	sounds["push"] = preload("res://sfx/push.ogg");
 	sounds["metaredo"] = preload("res://sfx/metaredo.ogg");
@@ -1375,12 +1381,12 @@ is_move: bool = false, can_push: bool = true) -> int:
 		if (was_push and !is_retro):
 			add_to_animation_server(actor, [Anim.sfx, "push"]);
 			# dirty hack - we would really rather have some way to send this information to their Anim.move event
-			if (pushers_list.has(player)):
+			if (pushers_list.size() == 1 and pushers_list.has(player)):
 				player.exerting = true;
 				# I guess we put the tiredness mechanic here...
 				if (player.hp_max > 0):
 					set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
-					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be an animation so it can be delayed
+					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #no need to delay, no multiple pushes per turn yet or ever
 					if (player.hp <= 0):
 						# kill the current player
 						end_kill = true;
@@ -1618,6 +1624,8 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 		var surprises = [];
 		result = Success.Yes;
 		for actor_there in pushables_there:
+			if can_eat(actor, actor_there) or can_eat(actor_there, actor):
+				continue;
 			var actor_there_result = move_actor_relative(actor_there, dir, chrono, true, false, pushers_list);
 			if actor_there_result == Success.No:
 				pushers_list.pop_back();
@@ -1633,7 +1641,10 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 			else:
 				for actor_there in pushables_there:
 					actor_there.just_moved = true;
-					move_actor_relative(actor_there, dir, chrono, hypothetical, false, pushers_list);
+					if (can_eat(actor, actor_there) or can_eat(actor_there, actor)):
+						eat_crystal(actor, actor_there, chrono);
+					else:
+						move_actor_relative(actor_there, dir, chrono, hypothetical, false, pushers_list);
 				for actor_there in pushables_there:
 					actor_there.just_moved = false;
 		
@@ -1642,6 +1653,36 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 		return result;
 	
 	return Success.Yes;
+
+func can_eat(eater: Actor, eatee: Actor) -> bool:
+	if !eatee.actorname == Actor.Name.Heart:
+		return false;
+	if eatee.broken:
+		return false;
+	if (!eater.actorname == Actor.Name.Player):
+		return false
+	if (eater.broken):
+		return false
+	return true;
+	
+func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
+	if (eatee.actorname == Actor.Name.Player):
+		var temp = eatee;
+		eatee = eater;
+		eater = temp;
+	set_actor_var(eatee, "broken", true, chrono);
+	set_actor_var(eater, "hp", eater.hp + 1, chrono);
+	set_actor_var(eater, "hp_max", eater.hp_max + 1, chrono);
+	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #can do this immediately until there's involuntary movement
+	#and also this :D
+	play_sound("greentimecrystal");
+	undo_effect_strength = 0.4;
+	undo_effect_per_second = undo_effect_strength*(1);
+	undo_effect_color = red_color;
+	var sparklespawner = Node2D.new();
+	sparklespawner.script = preload("res://SparkleSpawner.gd");
+	sparklespawner.color = red_color;
+	eater.add_child(sparklespawner);
 
 func lose(reason: String, lose_instantly: bool = false, music: String = "lose") -> void:
 	lost = true;
@@ -2806,7 +2847,7 @@ func serialize_current_level() -> String:
 	var result = "ITTFTLPuzzleStart: " + level_name + " by " + level_author + "\n";
 	var level_metadata = {};
 	var metadatas = ["level_name", "level_author", #"level_replay",
-	"map_x_max", "map_y_max", #"door_depths"
+	"map_x_max", "map_y_max", "starting_hp"
 	];
 	for metadata in metadatas:
 		level_metadata[metadata] = self.get(metadata);
@@ -2892,8 +2933,12 @@ func deserialize_custom_level(custom: String) -> Node:
 		floating_text("Assert failed: Line 2 should be a valid dictionary")
 		return null;
 	
+	#backwards compat for ITTFTL starting_hp
+	if !result.has("starting_hp"):
+		result["starting_hp"] = 3;
+	
 	var metadatas = ["level_name", "level_author", "level_replay",
-	"map_x_max", "map_y_max", "target_sky", "layers", #"door_depths"
+	"map_x_max", "map_y_max", "target_sky", "layers", "starting_hp"
 	];
 	
 	for metadata in metadatas:

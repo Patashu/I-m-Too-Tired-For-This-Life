@@ -8,6 +8,7 @@ onready var okbutton : Button = get_node("Holder/OkButton");
 onready var levelname : TextEdit = get_node("Holder/LevelName");
 onready var levelauthor : TextEdit = get_node("Holder/LevelAuthor");
 onready var levelreplay : TextEdit = get_node("Holder/LevelReplay");
+onready var starting_hp : AccessibleSpinBox = $Holder/StartingHP;
 onready var skycolourbutton : ColorPickerButton = get_node("Holder/SkyColourButton");
 
 func _ready() -> void:	
@@ -20,6 +21,7 @@ func _ready() -> void:
 	levelauthor.text = parent.level_info.level_author;
 	levelreplay.text = parent.level_info.level_replay;
 	skycolourbutton.color = parent.level_info.target_sky;
+	starting_hp.value = parent.level_info.starting_hp;
 
 func destroy() -> void:
 	var parent = get_parent();
@@ -28,6 +30,7 @@ func destroy() -> void:
 	parent.level_info.level_author = levelauthor.text;
 	parent.level_info.level_replay = levelreplay.text;
 	parent.level_info.target_sky = skycolourbutton.color;
+	parent.level_info.starting_hp = starting_hp.value;
 	
 	self.queue_free();
 	gamelogic.ui_stack.erase(self);

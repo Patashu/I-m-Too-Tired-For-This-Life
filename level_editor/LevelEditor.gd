@@ -201,13 +201,14 @@ func serialize_current_level() -> String:
 
 	var result = "ITTFTLPuzzleStart: " + level_info.level_name + " by " + level_info.level_author + "\n";
 	var level_metadata = {};
-	var metadatas = ["level_name", "level_author", "level_replay", #"door_depths",
+	var metadatas = ["level_name", "level_author", "level_replay", "starting_hp",
 	"map_x_max", "map_y_max", #"target_sky"
+	
 	];
 	for metadata in metadatas:
 		level_metadata[metadata] = level_info.get(metadata);
 	level_metadata["target_sky"] = level_info.target_sky.to_html(false);
-		
+	
 	var layers = terrain_layers;
 			
 	level_metadata["layers"] = layers.size();
@@ -460,7 +461,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Corpse:
 			text = "KO'd Malas: Shh. This Malas is just sleeping. (same properties as a Stone Block but can't fill Holes)"
 		Tiles.Heart:
-			text = "Heart: (TODO: Implement)"
+			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 	return text;
