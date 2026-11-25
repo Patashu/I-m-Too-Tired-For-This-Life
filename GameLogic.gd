@@ -117,6 +117,10 @@ enum Tiles {
 	Heart,
 	Hole,
 	CrateGoal,
+	OneWayWest,
+	OneWaySouth,
+	OneWayNorth,
+	OneWayEast,
 }
 
 # information about the level
@@ -1570,6 +1574,26 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 		match id:
 			Tiles.Wall:
 				result = Success.No;
+			Tiles.OneWaySouth:
+				result = no_if_true_yes_if_false(pos.y < actor.pos.y);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = meta_color;
+			Tiles.OneWayWest:
+				result = no_if_true_yes_if_false(pos.x > actor.pos.x);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = meta_color;
+			Tiles.OneWayEast:
+				result = no_if_true_yes_if_false(pos.x < actor.pos.x);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = meta_color;
+			Tiles.OneWayNorth:
+				result = no_if_true_yes_if_false(pos.y > actor.pos.y);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = meta_color;
 			Tiles.Hole:
 				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.StoneBlock);
 		if result != Success.Yes:

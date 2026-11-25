@@ -12,6 +12,10 @@ enum Tiles {
 	Heart,
 	Hole,
 	CrateGoal,
+	OneWayWest,
+	OneWaySouth,
+	OneWayNorth,
+	OneWayEast,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -121,6 +125,10 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Heart);
 	picker_array.append(Tiles.Hole);
 	picker_array.append(Tiles.CrateGoal);
+	picker_array.append(Tiles.OneWayWest);
+	picker_array.append(Tiles.OneWaySouth);
+	picker_array.append(Tiles.OneWayNorth);
+	picker_array.append(Tiles.OneWayEast);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -468,6 +476,14 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 		Tiles.CrateGoal:
 			text = "Block Goal: Prevents winning unless a Block is on top."
+		Tiles.OneWayWest:
+			text = "One Way: Solid to moves entering its tile."
+		Tiles.OneWaySouth:
+			text = "One Way: Solid to moves entering its tile."
+		Tiles.OneWayNorth:
+			text = "One Way: Solid to moves entering its tile."
+		Tiles.OneWayEast:
+			text = "One Way: Solid to moves entering its tile."
 	return text;
 	
 func picker_tooltip() -> void:

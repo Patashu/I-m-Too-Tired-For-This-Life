@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/one_way_west_3.png-7533ae6d1b34760a69b74e10192a8074.stex"
+path="res://.import/one_way_north.png-b0a8f1dd1a77b9350945ef8f9bc4f8cf.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/one_way_west_3.png"
-dest_files=[ "res://.import/one_way_west_3.png-7533ae6d1b34760a69b74e10192a8074.stex" ]
+source_file="res://assets/one_way_north.png"
+dest_files=[ "res://.import/one_way_north.png-b0a8f1dd1a77b9350945ef8f9bc4f8cf.stex" ]
 
 [params]
 

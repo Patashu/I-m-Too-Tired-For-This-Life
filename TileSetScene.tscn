@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=2]
+[gd_scene load_steps=14 format=2]
 
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -9,6 +9,10 @@
 [ext_resource path="res://assets/hole.png" type="Texture" id=7]
 [ext_resource path="res://assets/ko.png" type="Texture" id=8]
 [ext_resource path="res://assets/crate_goal.png" type="Texture" id=9]
+[ext_resource path="res://assets/one_way_south.png" type="Texture" id=10]
+[ext_resource path="res://assets/one_way_north.png" type="Texture" id=11]
+[ext_resource path="res://assets/one_way_east.png" type="Texture" id=12]
+[ext_resource path="res://assets/one_way_west.png" type="Texture" id=13]
 
 [node name="TileSetScene" type="Node2D"]
 
@@ -47,3 +51,19 @@ texture = ExtResource( 7 )
 [node name="CrateGoal" type="Sprite" parent="."]
 position = Vector2( 156, 26 )
 texture = ExtResource( 9 )
+
+[node name="OneWayWest" type="Sprite" parent="."]
+position = Vector2( 175, 36 )
+texture = ExtResource( 13 )
+
+[node name="OneWaySouth" type="Sprite" parent="."]
+position = Vector2( 184, 35 )
+texture = ExtResource( 10 )
+
+[node name="OneWayNorth" type="Sprite" parent="."]
+position = Vector2( 201, 40 )
+texture = ExtResource( 11 )
+
+[node name="OneWayEast" type="Sprite" parent="."]
+position = Vector2( 214, 38 )
+texture = ExtResource( 12 )
