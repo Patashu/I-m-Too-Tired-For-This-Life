@@ -1390,13 +1390,21 @@ is_move: bool = false, can_push: bool = true) -> int:
 		# hole check
 		if (has_holes and chrono < Chrono.META_UNDO):
 			var terrain = terrain_in_tile(pos, actor, chrono);
+			var non_air_in_tile_count = 0;
+			for i in range(terrain.size()):
+				var tile = terrain[i];
+				if (tile != -1):
+					non_air_in_tile_count += 1;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.Hole:
 					add_hole_sprite(actor, i);
 					set_actor_var(actor, "broken", true, chrono);
 					var greenness = Greenness.Mundane;
-					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, Tiles.Floor);
+					var dest = Tiles.Floor;
+					if (non_air_in_tile_count > 1):
+						dest = -1;
+					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, dest);
 					break;
 					
 		# this horrible filthy state leaking hack won't compromise me later. right?
@@ -1655,7 +1663,7 @@ func add_hole_sprite(actor: ActorBase, layer: int) -> void:
 	var sprite = Sprite.new();
 	hole_sprites[actor.pos] = sprite;
 	sprite.position = actor.pos*cell_size + Vector2(cell_size/2, cell_size/2);
-	sprite.texture = preload("res://assets/hole.png");
+	sprite.texture = preload("res://assets/hole_solidblack.png");
 	add_actor_or_goal_at_appropriate_layer_at_back(sprite, layer);
 
 func set_actor_var(actor: ActorBase, prop: String, value, chrono: int,
