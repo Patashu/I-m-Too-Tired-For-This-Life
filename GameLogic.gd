@@ -1116,6 +1116,7 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.hp_max = starting_hp;
 	if (is_instance_valid(old_player)):
 		player.hp_max = old_player.hp_max;
+		old_player.visible = true;
 	player.hp = player.hp_max;
 	player.facing_dir = Vector2.DOWN;
 	player.heaviness = Heaviness.IRON;
