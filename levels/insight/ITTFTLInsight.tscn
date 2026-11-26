@@ -3,14 +3,16 @@
 [ext_resource path="res://DefaultTiles.tres" type="TileSet" id=1]
 [ext_resource path="res://levels/LevelInfo.gd" type="Script" id=2]
 
-[node name="TileMap" type="TileMap"]
+[node name="" type="TileMap"]
 tile_set = ExtResource( 1 )
 cell_size = Vector2( 16, 16 )
 format = 1
-tile_data = PoolIntArray( 0, 1, 4, 1, 1, 196609, 2, 1, 196609, 3, 1, 196609, 4, 1, 196609, 5, 1, 196609, 6, 1, 196609, 7, 1, 196609, 8, 1, 196609, 9, 1, 6, 65536, 1, 65539, 65538, 4, 0, 65542, 7, 0, 65543, 4, 0, 65545, 1, 65539, 131072, 1, 65539, 131073, 2, 0, 131074, 4, 0, 131078, 7, 0, 131079, 4, 0, 131080, 3, 0, 131081, 1, 65539, 196608, 1, 65539, 196610, 4, 0, 196614, 7, 0, 196615, 4, 0, 196617, 1, 65539, 262144, 1, 131076, 262145, 1, 196609, 262146, 1, 196609, 262147, 1, 196609, 262148, 1, 196609, 262149, 1, 196609, 262150, 1, 196609, 262151, 1, 196609, 262152, 1, 196609, 262153, 1, 131078 )
+tile_data = PoolIntArray( 0, 1, 4, 1, 1, 196609, 2, 1, 196609, 3, 1, 196609, 4, 1, 196609, 5, 1, 196609, 6, 1, 196609, 7, 1, 196609, 8, 1, 196609, 9, 1, 196609, 10, 1, 6, 65536, 1, 65539, 65538, 4, 0, 65543, 7, 0, 65544, 4, 0, 65546, 1, 65539, 131072, 1, 65539, 131073, 2, 0, 131074, 4, 0, 131079, 7, 0, 131080, 4, 0, 131081, 3, 0, 131082, 1, 65539, 196608, 1, 65539, 196610, 4, 0, 196615, 7, 0, 196616, 4, 0, 196618, 1, 65539, 262144, 1, 131076, 262145, 1, 196609, 262146, 1, 196609, 262147, 1, 196609, 262148, 1, 196609, 262149, 1, 196609, 262150, 1, 196609, 262151, 1, 196609, 262152, 1, 196609, 262153, 1, 196609, 262154, 1, 131078 )
 
 [node name="LevelInfo" type="Node" parent="."]
 script = ExtResource( 2 )
 level_name = "I'm Too Tired For This Life (Insight)"
-level_replay = "I'm Too Tired For This Life (Insight)$mturn=63$wddaasdwdddaaassdawwddddaaassddddwwaasddsdwdaasawdddwdassdaadwd"
+level_author = "Patashu"
+level_replay = "I'm Too Tired For This Life (Insight)$mturn=47$wddaasdwdddddaaaassdwdsdwdsdwdsdwsdwddwdassadwd"
 target_sky = Color( 0.0392157, 0.0392157, 0.0862745, 1 )
+starting_hp = 3
