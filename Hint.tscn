@@ -19,7 +19,7 @@ text = "Rules Overview
 * All Sokoban rules apply, except the win condition is reaching the Goal (Downstairs).
 * Malas is tired, starts with 3 HP, and loses 1 HP when pushing anything.
 * After Malas runs out of HP he falls over, becoming a KO'd Malas, then respawns where he was at the start of the turn with refilled HP.
-* Stone Blocks fill Holes (destroying both in the progress).
+* Stone Blocks fill Holes (destroying both in the process).
 * KO'd Malases behave like Stone Blocks except they don't fill Holes. (You also can't step into a Hole.)"
 align = 1
 autowrap = true
