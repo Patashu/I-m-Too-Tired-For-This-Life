@@ -20,6 +20,9 @@ enum Tiles {
 	RestrictedSouth,
 	RestrictedNorth,
 	RestrictedEast,
+	NoStone,
+	NoPlayer,
+	NoOther,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -137,6 +140,9 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.RestrictedSouth);
 	picker_array.append(Tiles.RestrictedNorth);
 	picker_array.append(Tiles.RestrictedEast);
+	picker_array.append(Tiles.NoStone);
+	picker_array.append(Tiles.NoPlayer);
+	picker_array.append(Tiles.NoOther);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -500,6 +506,12 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
 		Tiles.RestrictedEast:
 			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+		Tiles.NoStone:
+			text = "No Stone: Solid to Stone Blocks."
+		Tiles.NoPlayer:
+			text = "No Player: Solid to Players (but not to KO'd Malases)."
+		Tiles.NoOther:
+			text = "No Other: Solid to actors that aren't Stone Blocks or Players (KO'd Malases, Hearts, etc)."
 	return text;
 	
 func picker_tooltip() -> void:

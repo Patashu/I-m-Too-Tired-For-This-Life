@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=18 format=2]
+[gd_resource type="TileSet" load_steps=28 format=2]
 
 [ext_resource path="res://assets/hole.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -14,9 +14,37 @@
 [ext_resource path="res://assets/restricted_north.png" type="Texture" id=12]
 [ext_resource path="res://assets/restricted_east.png" type="Texture" id=13]
 [ext_resource path="res://assets/restricted_west.png" type="Texture" id=14]
+[ext_resource path="res://assets/no_other_3.png" type="Texture" id=15]
+[ext_resource path="res://assets/no_other_2.png" type="Texture" id=16]
+[ext_resource path="res://assets/no_stone_1.png" type="Texture" id=17]
+[ext_resource path="res://assets/no_other_1.png" type="Texture" id=18]
+[ext_resource path="res://assets/no_player.png" type="Texture" id=19]
+[ext_resource path="res://assets/no_stone_4.png" type="Texture" id=20]
+[ext_resource path="res://assets/no_stone_3.png" type="Texture" id=21]
 [ext_resource path="res://assets/stone_block.png" type="Texture" id=22]
 [ext_resource path="res://assets/ko.png" type="Texture" id=23]
+[ext_resource path="res://assets/no_stone_2.png" type="Texture" id=24]
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=30]
+
+[sub_resource type="AnimatedTexture" id=1]
+frames = 4
+fps = 5.0
+frame_0/texture = ExtResource( 17 )
+frame_1/texture = ExtResource( 24 )
+frame_1/delay_sec = 0.0
+frame_2/texture = ExtResource( 21 )
+frame_2/delay_sec = 0.0
+frame_3/texture = ExtResource( 20 )
+frame_3/delay_sec = 0.0
+
+[sub_resource type="AnimatedTexture" id=2]
+frames = 3
+fps = 5.0
+frame_0/texture = ExtResource( 18 )
+frame_1/texture = ExtResource( 16 )
+frame_1/delay_sec = 0.0
+frame_2/texture = ExtResource( 15 )
+frame_2/delay_sec = 0.0
 
 [resource]
 0/name = "Floor"
@@ -266,3 +294,45 @@
 16/shape_one_way_margin = 0.0
 16/shapes = [  ]
 16/z_index = 0
+17/name = "NoStone"
+17/texture = SubResource( 1 )
+17/tex_offset = Vector2( 0, 0 )
+17/modulate = Color( 1, 1, 1, 1 )
+17/region = Rect2( 0, 0, 16, 16 )
+17/tile_mode = 0
+17/occluder_offset = Vector2( 8, 8 )
+17/navigation_offset = Vector2( 8, 8 )
+17/shape_offset = Vector2( 0, 0 )
+17/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+17/shape_one_way = false
+17/shape_one_way_margin = 0.0
+17/shapes = [  ]
+17/z_index = 0
+18/name = "NoPlayer"
+18/texture = ExtResource( 19 )
+18/tex_offset = Vector2( 0, 0 )
+18/modulate = Color( 1, 1, 1, 1 )
+18/region = Rect2( 0, 0, 16, 16 )
+18/tile_mode = 0
+18/occluder_offset = Vector2( 8, 8 )
+18/navigation_offset = Vector2( 8, 8 )
+18/shape_offset = Vector2( 0, 0 )
+18/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+18/shape_one_way = false
+18/shape_one_way_margin = 0.0
+18/shapes = [  ]
+18/z_index = 0
+19/name = "NoOther"
+19/texture = SubResource( 2 )
+19/tex_offset = Vector2( 0, 0 )
+19/modulate = Color( 1, 1, 1, 1 )
+19/region = Rect2( 0, 0, 16, 16 )
+19/tile_mode = 0
+19/occluder_offset = Vector2( 8, 8 )
+19/navigation_offset = Vector2( 8, 8 )
+19/shape_offset = Vector2( 0, 0 )
+19/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+19/shape_one_way = false
+19/shape_one_way_margin = 0.0
+19/shapes = [  ]
+19/z_index = 0

@@ -126,6 +126,9 @@ enum Tiles {
 	RestrictedSouth,
 	RestrictedNorth,
 	RestrictedEast,
+	NoStone,
+	NoPlayer,
+	NoOther,
 }
 
 # information about the level
@@ -198,6 +201,7 @@ var undo_effect_strength : float = 0;
 var undo_effect_per_second : float = 0;
 var undo_effect_color : Color = Color(0, 0, 0, 0);
 var red_color : Color = Color("FD0E45");
+var black_color : Color = Color("272938");
 var meta_color : Color = Color("FE5A8F");
 var ui_stack : Array = [];
 var ready_done : bool = false;
@@ -1667,6 +1671,21 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 				if (result == Success.No):
 					flash_terrain = id;
 					flash_colour = meta_color;
+			Tiles.NoStone:
+				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.StoneBlock);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = meta_color;
+			Tiles.NoPlayer:
+				result = no_if_true_yes_if_false(actor.actorname == Actor.Name.Player);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = red_color;
+			Tiles.NoOther:
+				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.Player and actor.actorname != Actor.Name.StoneBlock);
+				if (result == Success.No):
+					flash_terrain = id;
+					flash_colour = black_color;
 			Tiles.Hole:
 				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.StoneBlock);
 		if result != Success.Yes:
