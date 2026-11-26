@@ -53,6 +53,7 @@ enum Name {
 	StoneBlock,
 	Corpse,
 	Heart,
+	HollowHeart,
 }
 
 func update_graphics() -> void:
@@ -91,8 +92,17 @@ func get_next_texture() -> Texture:
 				return null;
 			else:
 				return preload("res://assets/heart_full.png");
+				
+		Name.HollowHeart:
+			if broken:
+				return null;
+			else:
+				return preload("res://assets/heart_empty.png");
 	
 	return null;
+
+func is_heart() -> bool:
+	return actorname == Name.Heart or actorname == Name.HollowHeart;
 
 func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:		
 	if tex == null:

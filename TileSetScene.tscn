@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=2]
+[gd_scene load_steps=29 format=2]
 
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -25,6 +25,7 @@
 [ext_resource path="res://assets/no_stone_2.png" type="Texture" id=23]
 [ext_resource path="res://assets/no_other_3.png" type="Texture" id=24]
 [ext_resource path="res://assets/no_other_2.png" type="Texture" id=25]
+[ext_resource path="res://assets/heart_empty.png" type="Texture" id=26]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -127,3 +128,7 @@ texture = ExtResource( 20 )
 [node name="NoOther" type="Sprite" parent="."]
 position = Vector2( 198, 75 )
 texture = SubResource( 2 )
+
+[node name="HollowHeart" type="Sprite" parent="."]
+position = Vector2( 116, 67 )
+texture = ExtResource( 26 )

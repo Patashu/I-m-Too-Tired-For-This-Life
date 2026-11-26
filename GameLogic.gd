@@ -129,6 +129,7 @@ enum Tiles {
 	NoStone,
 	NoPlayer,
 	NoOther,
+	HollowHeart,
 }
 
 # information about the level
@@ -1114,6 +1115,7 @@ func make_actors() -> void:
 	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT, false);
+	extract_actors(Tiles.HollowHeart, Actor.Name.HollowHeart, Heaviness.CRYSTAL, Strength.LIGHT, false);
 	
 	find_modifiers();
 	
@@ -1300,6 +1302,7 @@ func prepare_audio() -> void:
 	#old SFX still in use (afaik)
 	sounds["involuntarybumpother"] = preload("res://sfx/involuntarybumpother.ogg");
 	sounds["greentimecrystal"] = preload("res://sfx/greentimecrystal.ogg");
+	sounds["magentatimecrystal"] = preload("res://sfx/magentatimecrystal.ogg");
 	sounds["bump"] = preload("res://sfx/bump.ogg");
 	sounds["push"] = preload("res://sfx/push.ogg");
 	sounds["metaredo"] = preload("res://sfx/metaredo.ogg");
@@ -1789,13 +1792,15 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 	return Success.Yes;
 
 func can_eat(eater: Actor, eatee: Actor) -> bool:
-	if !eatee.actorname == Actor.Name.Heart:
+	if !eatee.is_heart():
 		return false;
 	if eatee.broken:
 		return false;
 	if (!eater.actorname == Actor.Name.Player):
 		return false
 	if (eater.broken):
+		return false
+	if (eatee.actorname == Actor.Name.HollowHeart and eater.hp_max <= 0):
 		return false
 	return true;
 	
@@ -1805,11 +1810,21 @@ func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
 		eatee = eater;
 		eater = temp;
 	set_actor_var(eatee, "broken", true, chrono);
-	set_actor_var(eater, "hp", eater.hp + 1, chrono);
-	set_actor_var(eater, "hp_max", eater.hp_max + 1, chrono);
+	var impulse = 1;
+	if (eatee.actorname == Actor.Name.HollowHeart):
+		impulse = -1;
+	set_actor_var(eater, "hp_max", eater.hp_max + impulse, chrono);
+	if (impulse > 0):
+		set_actor_var(eater, "hp", eater.hp + impulse, chrono);
+	elif (eater.hp > eater.hp_max):
+		set_actor_var(eater, "hp", eater.hp_max, chrono);
+	
 	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #can do this immediately until there's involuntary movement
 	#and also this :D
-	play_sound("greentimecrystal");
+	if (eatee.actorname == Actor.Name.HollowHeart):
+		play_sound("magentatimecrystal");
+	else:
+		play_sound("greentimecrystal");
 	undo_effect_strength = 0.4;
 	undo_effect_per_second = undo_effect_strength*(1);
 	undo_effect_color = red_color;

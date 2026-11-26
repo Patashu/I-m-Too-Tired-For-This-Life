@@ -23,6 +23,7 @@ enum Tiles {
 	NoStone,
 	NoPlayer,
 	NoOther,
+	HollowHeart,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -130,6 +131,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.StoneBlock);
 	picker_array.append(Tiles.Corpse);
 	picker_array.append(Tiles.Heart);
+	picker_array.append(Tiles.HollowHeart);
 	picker_array.append(Tiles.Hole);
 	picker_array.append(Tiles.CrateGoal);
 	picker_array.append(Tiles.OneWayWest);
@@ -486,6 +488,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "KO'd Malas: Shh. This Malas is just sleeping. (same properties as a Stone Block but can't fill Holes)"
 		Tiles.Heart:
 			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
+		Tiles.HollowHeart:
+			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) (This can lower you to 0 max HP!)"
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 		Tiles.CrateGoal:
