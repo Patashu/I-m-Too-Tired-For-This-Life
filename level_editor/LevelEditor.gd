@@ -16,6 +16,10 @@ enum Tiles {
 	OneWaySouth,
 	OneWayNorth,
 	OneWayEast,
+	RestrictedWest,
+	RestrictedSouth,
+	RestrictedNorth,
+	RestrictedEast,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -129,6 +133,10 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.OneWaySouth);
 	picker_array.append(Tiles.OneWayNorth);
 	picker_array.append(Tiles.OneWayEast);
+	picker_array.append(Tiles.RestrictedWest);
+	picker_array.append(Tiles.RestrictedSouth);
+	picker_array.append(Tiles.RestrictedNorth);
+	picker_array.append(Tiles.RestrictedEast);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -484,6 +492,14 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "One Way: Solid to moves entering its tile."
 		Tiles.OneWayEast:
 			text = "One Way: Solid to moves entering its tile."
+		Tiles.RestrictedWest:
+			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+		Tiles.RestrictedSouth:
+			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+		Tiles.RestrictedNorth:
+			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+		Tiles.RestrictedEast:
+			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
 	return text;
 	
 func picker_tooltip() -> void:

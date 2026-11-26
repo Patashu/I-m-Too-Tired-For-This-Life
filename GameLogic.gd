@@ -79,6 +79,7 @@ enum Undo {
 	change_terrain, #3
 	sfx, #4
 	make_player, #5
+	modifier, #6
 }
 
 # and same for animations
@@ -121,6 +122,10 @@ enum Tiles {
 	OneWaySouth,
 	OneWayNorth,
 	OneWayEast,
+	RestrictedWest,
+	RestrictedSouth,
+	RestrictedNorth,
+	RestrictedEast,
 }
 
 # information about the level
@@ -1106,6 +1111,8 @@ func make_actors() -> void:
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT, false);
 	
+	find_modifiers();
+	
 	# find goals and goal-ify them
 	# (Forever Wonder Colour: do this after so it layers under everyone)
 	find_goals();
@@ -1125,6 +1132,8 @@ func make_player(player_tile: Vector2, i: int, chrono: int = Chrono.MOVE) -> voi
 	player.visible = false;
 	if (chrono == Chrono.MOVE):
 		add_undo_event([Undo.make_player, old_player]);
+		if (is_custom):
+			clone_modifiers(old_player, player);
 	# move Malas to the top of the layer
 	player.get_parent().move_child(player, player.get_parent().get_child_count()-1);
 
@@ -1169,6 +1178,60 @@ func extract_actors(id: int, actorname: int, heaviness: int, strength: int, is_s
 			actor.strength = strength;
 			actor.is_character = false;
 			actor.update_graphics();
+
+var loose_modifiers : bool = false;
+var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast];
+func find_modifiers() -> void:
+	loose_modifiers = false;
+	if (is_custom):
+		for id in modifiers_list:
+			find_modifier(id);
+
+func find_modifier(id: int) -> void:
+	var layers_tiles = get_used_cells_by_id_all_layers(id);
+	for i in range(layers_tiles.size()):
+		var tiles = layers_tiles[i];
+		for tile in tiles:
+			var found = false;
+			for actor in actors:
+				if can_attach_modifier(actor, i, tile, id, Chrono.TIMELESS):
+					attach_modifier(actor, i, tile, id, Chrono.TIMELESS);
+					found = true;
+					break;
+			if (!found):
+				loose_modifiers = true;
+				
+func can_attach_modifier(actor, i, tile, id, chrono) -> bool:
+	if modifiers_list.find(id) < 0:
+		return false;
+	if actor.pos != tile:
+		return false;
+	match id:
+		_:
+			return actor.modifiers_list.find(id) < 0;
+
+func attach_modifier(actor, i, tile, id, chrono) -> Sprite:
+	var sprite = Sprite.new();
+	actor.add_child(sprite);
+	sprite.texture = terrainmap.tile_set.tile_get_texture(id);
+	sprite.centered = false;
+	match actor.actorname:
+		Actor.Name.StoneBlock:
+			sprite.modulate.a = 1.0;
+		_:
+			sprite.modulate.a = 0.5;
+	match id:
+		_:
+			actor.modifiers_list.append(id);
+	if (chrono == Chrono.TIMELESS):
+		terrain_layers[i].set_cellv(tile, -1);
+	else:
+		maybe_change_terrain(actor, tile, i, false, Greenness.Green, chrono, -1);
+	return sprite;
+
+func clone_modifiers(old: Actor, new: Actor) -> void:
+	for modifier in old.modifiers_list:
+		attach_modifier(new, -1, Vector2.ZERO, modifier, Chrono.TIMELESS);
 
 func calculate_map_size() -> void:
 	map_x_max = 0;
@@ -1404,9 +1467,10 @@ is_move: bool = false, can_push: bool = true) -> int:
 						
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		
+		var terrain = terrain_in_tile(pos, actor, chrono);
+		
 		# hole check
 		if (has_holes and chrono < Chrono.META_UNDO):
-			var terrain = terrain_in_tile(pos, actor, chrono);
 			var non_air_in_tile_count = 0;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
@@ -1423,6 +1487,14 @@ is_move: bool = false, can_push: bool = true) -> int:
 						dest = -1;
 					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, dest);
 					break;
+					
+		# loose modifiers check
+		if (loose_modifiers and chrono < Chrono.META_UNDO and !actor.broken):
+			for i in range(terrain.size()):
+				var id = terrain[i];
+				if (can_attach_modifier(actor, i, actor.pos, id, chrono)):
+					var sprite = attach_modifier(actor, i, actor.pos, id, chrono);
+					add_undo_event([Undo.modifier, actor, i, actor.pos, id, sprite], chrono);
 					
 		# this horrible filthy state leaking hack won't compromise me later. right?
 		if (end_kill and actor == player):
@@ -1616,6 +1688,19 @@ func strength_check(strength: int, heaviness: int) -> bool:
 		return strength >= Strength.GRAVITY;
 	return false;
 	
+func directionality_check(dir: Vector2, actor_there: Actor) -> bool:
+	if (!is_custom):
+		return true;
+	if (dir.x > 0 and actor_there.modifiers_list.find(Tiles.RestrictedWest) >= 0):
+		return false;
+	if (dir.x < 0 and actor_there.modifiers_list.find(Tiles.RestrictedEast) >= 0):
+		return false;
+	if (dir.y > 0 and actor_there.modifiers_list.find(Tiles.RestrictedNorth) >= 0):
+		return false;
+	if (dir.y < 0 and actor_there.modifiers_list.find(Tiles.RestrictedSouth) >= 0):
+		return false;
+	return true;
+	
 func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothetical: bool, was_push: bool, is_retro: bool = false, pushers_list: Array = []) -> int:
 	var dest = actor.pos + dir;
 	if (chrono >= Chrono.TIMELESS):
@@ -1643,11 +1728,10 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 			return Success.No;
 		# check if the current actor COULD push the next actor, then give them a push and return the result
 		# Multi Push Rule: Multipushes are allowed (even multiple things in a tile and etc) unless another rule prohibits it.
-		var strength_modifier = 0;
 		pushers_list.append(actor);
 		for actor_there in pushables_there:
 			# Strength Rule
-			if !strength_check(actor.strength + strength_modifier, actor_there.heaviness):
+			if !strength_check(actor.strength, actor_there.heaviness) or !directionality_check(dir, actor_there):
 				pushers_list.pop_back();
 				return Success.No;
 		var result = Success.Yes;
@@ -2028,6 +2112,15 @@ func undo_one_event(event: Array, chrono : int) -> void:
 			# Make the old player the player once more.
 			var old_player = event[1];
 			player = old_player;
+		Undo.modifier:
+			var actor = event[1];
+			var i = event[2];
+			var pos = event[3];
+			var id = event[4];
+			var sprite = event[5];
+			actor.modifiers_list.erase(id);
+			sprite.get_parent().remove_child(sprite);
+			sprite.queue_free();
 
 func meta_undo_a_restart() -> bool:
 	var meta_undo_a_restart_type = 0;

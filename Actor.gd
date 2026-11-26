@@ -13,6 +13,8 @@ var durability : int = 0
 var is_character : bool = false
 var hp: int = 0
 var hp_max: int = 0;
+#modifiers
+var modifiers_list : Array = [];
 # sparkles
 var sparkle_timer : float = 0.0;
 var sparkle_timer_max : float = 1.2;
