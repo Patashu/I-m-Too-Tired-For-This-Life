@@ -136,6 +136,7 @@ enum Tiles {
 	HealMod,
 	Lava,
 	LavaFilled,
+	AmbrosiaPuddle,
 }
 
 # information about the level
@@ -1743,8 +1744,11 @@ func strength_check(strength: int, heaviness: int) -> bool:
 		return strength >= Strength.GRAVITY;
 	return false;
 	
-func directionality_check(dir: Vector2, actor_there: Actor) -> bool:
+func directionality_check(dir: Vector2, actor_there: Actor, chrono: int) -> bool:
 	if (!is_custom):
+		return true;
+	var terrain = terrain_in_tile(actor_there.pos, actor_there, chrono);
+	if (terrain.has(Tiles.AmbrosiaPuddle)):
 		return true;
 	if (dir.x > 0 and actor_there.modifiers_list.find(Tiles.RestrictedWest) >= 0):
 		return false;
@@ -1786,7 +1790,7 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 		pushers_list.append(actor);
 		for actor_there in pushables_there:
 			# Strength Rule
-			if !strength_check(actor.strength, actor_there.heaviness) or !directionality_check(dir, actor_there):
+			if !strength_check(actor.strength, actor_there.heaviness) or !directionality_check(dir, actor_there, chrono):
 				pushers_list.pop_back();
 				return Success.No;
 		var result = Success.Yes;

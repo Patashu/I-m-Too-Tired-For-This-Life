@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=34 format=2]
+[gd_resource type="TileSet" load_steps=35 format=2]
 
 [ext_resource path="res://assets/hole.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -31,6 +31,7 @@
 [ext_resource path="res://assets/lava.png" type="Texture" id=29]
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=30]
 [ext_resource path="res://assets/lava_filled.png" type="Texture" id=31]
+[ext_resource path="res://assets/ambrosia_puddle.png" type="Texture" id=32]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -426,3 +427,17 @@ frame_2/delay_sec = 0.0
 25/shape_one_way_margin = 0.0
 25/shapes = [  ]
 25/z_index = 0
+26/name = "AmbrosiaPuddle"
+26/texture = ExtResource( 32 )
+26/tex_offset = Vector2( 0, 0 )
+26/modulate = Color( 1, 1, 1, 1 )
+26/region = Rect2( 0, 0, 16, 16 )
+26/tile_mode = 0
+26/occluder_offset = Vector2( 8, 8 )
+26/navigation_offset = Vector2( 8, 8 )
+26/shape_offset = Vector2( 0, 0 )
+26/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+26/shape_one_way = false
+26/shape_one_way_margin = 0.0
+26/shapes = [  ]
+26/z_index = 0

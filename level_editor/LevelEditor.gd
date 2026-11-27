@@ -29,6 +29,7 @@ enum Tiles {
 	HealMod,
 	Lava,
 	LavaFilled,
+	AmbrosiaPuddle,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -152,6 +153,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.OneWayEast);
 	picker_array.append(Tiles.Lava);
 	picker_array.append(Tiles.LavaFilled);
+	picker_array.append(Tiles.AmbrosiaPuddle);
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
@@ -515,27 +517,29 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.OneWayEast:
 			text = "One Way: Solid to moves entering its tile."
 		Tiles.RestrictedWest:
-			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor can't be pushed from that side."
 		Tiles.RestrictedSouth:
-			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor can't be pushed from that side."
 		Tiles.RestrictedNorth:
-			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor can't be pushed from that side."
 		Tiles.RestrictedEast:
-			text = "Restricted Side: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor can't be pushed from that side."
+			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor can't be pushed from that side."
 		Tiles.NoStone:
 			text = "No Stone: Solid to Stone Blocks."
 		Tiles.NoPlayer:
 			text = "No Player: Solid to Players (but not to KO'd Malases)."
 		Tiles.NoOther:
-			text = "No Other: Solid to actors that aren't Stone Blocks or Players (KO'd Malases, Hearts, etc)."
+			text = "No Other: Solid to Actors that aren't Stone Blocks or Players (KO'd Malases, Hearts, etc)."
 		Tiles.PainMod:
-			text = "Pain Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 more HP (cumulatively) to push."
+			text = "Pain Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor costs 1 more HP (cumulatively) to push."
 		Tiles.HealMod:
-			text = "Heal Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 less HP (cumulatively, can go negative) to push."
+			text = "Heal Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor costs 1 less HP (cumulatively, can go negative) to push. ((Should you be allowed to push an Actor if you can't heal for that much?))"
 		Tiles.Lava:
 			text = "Lava: Hole, except it becomes Lava (Filled). ((N Lava ending in a Block Goal = 2^N Blocks required to win. Use One Way or Vault to allow Malas to escape.))"
 		Tiles.LavaFilled:
 			text = "Lava (Filled): After the heavy weight of a Block leaves this tile, transform back into Lava. ((Should there be versions that react to Player and Other? Or that turn into Wall?))"
+		Tiles.AmbrosiaPuddle:
+			text = "Ambrosia Puddle: Restricted Sides of Actors being pushed off of this tile are ignored. ((This is my official Pathology Playground submission. Should it be single use?))"
 	return text;
 	
 func picker_tooltip() -> void:
