@@ -24,6 +24,7 @@ enum Tiles {
 	NoPlayer,
 	NoOther,
 	HollowHeart,
+	Potion,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -130,10 +131,11 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Win);
 	picker_array.append(Tiles.StoneBlock);
 	picker_array.append(Tiles.Corpse);
-	picker_array.append(Tiles.Heart);
-	picker_array.append(Tiles.HollowHeart);
 	picker_array.append(Tiles.Hole);
 	picker_array.append(Tiles.CrateGoal);
+	picker_array.append(Tiles.Heart);
+	picker_array.append(Tiles.HollowHeart);
+	picker_array.append(Tiles.Potion);
 	picker_array.append(Tiles.OneWayWest);
 	picker_array.append(Tiles.OneWaySouth);
 	picker_array.append(Tiles.OneWayNorth);
@@ -490,6 +492,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas with 9- Max HP: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
 		Tiles.HollowHeart:
 			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) (This can lower you to 0 max HP!)"
+		Tiles.Potion:
+			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumabnles. If stepped on by Malas with missing HP: Consume to refill HP."
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 		Tiles.CrateGoal:

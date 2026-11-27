@@ -54,6 +54,7 @@ enum Name {
 	Corpse,
 	Heart,
 	HollowHeart,
+	Potion,
 }
 
 func update_graphics() -> void:
@@ -98,11 +99,17 @@ func get_next_texture() -> Texture:
 				return null;
 			else:
 				return preload("res://assets/heart_empty.png");
+				
+		Name.Potion:
+			if broken:
+				return null;
+			else:
+				return preload("res://assets/potion.png");
 	
 	return null;
 
 func is_heart() -> bool:
-	return actorname == Name.Heart or actorname == Name.HollowHeart;
+	return actorname == Name.Heart or actorname == Name.HollowHeart or actorname == Name.Potion;
 
 func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:		
 	if tex == null:

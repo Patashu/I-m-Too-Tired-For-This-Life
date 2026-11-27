@@ -130,6 +130,7 @@ enum Tiles {
 	NoPlayer,
 	NoOther,
 	HollowHeart,
+	Potion,
 }
 
 # information about the level
@@ -1116,6 +1117,7 @@ func make_actors() -> void:
 	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
 	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT, false);
 	extract_actors(Tiles.HollowHeart, Actor.Name.HollowHeart, Heaviness.CRYSTAL, Strength.LIGHT, false);
+	extract_actors(Tiles.Potion, Actor.Name.Potion, Heaviness.CRYSTAL, Strength.WOODEN, false);
 	
 	find_modifiers();
 	
@@ -1804,6 +1806,8 @@ func can_eat(eater: Actor, eatee: Actor) -> bool:
 		return false
 	if (eatee.actorname == Actor.Name.HollowHeart and eater.hp_max <= 0):
 		return false
+	if (eatee.actorname == Actor.Name.Potion and eater.hp >= eater.hp_max):
+		return false
 	return true;
 	
 func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
@@ -1812,13 +1816,16 @@ func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
 		eatee = eater;
 		eater = temp;
 	set_actor_var(eatee, "broken", true, chrono);
-	var impulse = 1;
-	if (eatee.actorname == Actor.Name.HollowHeart):
-		impulse = -1;
-	set_actor_var(eater, "hp_max", eater.hp_max + impulse, chrono);
-	if (impulse > 0):
-		set_actor_var(eater, "hp", eater.hp + impulse, chrono);
-	elif (eater.hp > eater.hp_max):
+	if (eatee.actorname != Actor.Name.Potion):
+		var impulse = 1;
+		if (eatee.actorname == Actor.Name.HollowHeart):
+			impulse = -1;
+		set_actor_var(eater, "hp_max", eater.hp_max + impulse, chrono);
+		if (impulse > 0):
+			set_actor_var(eater, "hp", eater.hp + impulse, chrono);
+		elif (eater.hp > eater.hp_max):
+			set_actor_var(eater, "hp", eater.hp_max, chrono);
+	else: #Potion
 		set_actor_var(eater, "hp", eater.hp_max, chrono);
 	
 	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #can do this immediately until there's involuntary movement
