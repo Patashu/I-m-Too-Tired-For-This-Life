@@ -575,9 +575,9 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.VaultEast:
 			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.IcefloeOff:
-			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
+			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
 		Tiles.IcefloeOn:
-			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
+			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
 		Tiles.NudgeWest:
 			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
 		Tiles.NudgeSouth:

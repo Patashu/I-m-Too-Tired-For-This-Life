@@ -1599,8 +1599,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 					maybe_change_terrain(actor, actor.pos, i, false, Greenness.Mundane, chrono, dest);
 					break;
 					
-		# icefloe check (block)
-		if (has_icefloe and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
+		# icefloe check (non-player)
+		if (has_icefloe and actor.actorname != Actor.Name.Player and chrono < Chrono.META_UNDO):
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.IcefloeOff or tile == Tiles.IcefloeOn:
