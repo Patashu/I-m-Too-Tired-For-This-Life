@@ -1800,6 +1800,8 @@ func can_eat(eater: Actor, eatee: Actor) -> bool:
 		return false
 	if (eater.broken):
 		return false
+	if (eatee.actorname == Actor.Name.Heart and eater.hp_max >= 10):
+		return false
 	if (eatee.actorname == Actor.Name.HollowHeart and eater.hp_max <= 0):
 		return false
 	return true;
