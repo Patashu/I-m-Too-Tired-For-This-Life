@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=2]
+[gd_scene load_steps=47 format=2]
 
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -43,6 +43,7 @@
 [ext_resource path="res://assets/tutorial_arrows/arrow_left_3.png" type="Texture" id=41]
 [ext_resource path="res://assets/nudge_north.png" type="Texture" id=42]
 [ext_resource path="res://assets/tutorial_arrows/arrow_down_3.png" type="Texture" id=43]
+[ext_resource path="res://assets/spikes.png" type="Texture" id=44]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -217,3 +218,7 @@ texture = ExtResource( 42 )
 [node name="NudgeEast" type="Sprite" parent="."]
 position = Vector2( 131, 107 )
 texture = ExtResource( 40 )
+
+[node name="Spikes" type="Sprite" parent="."]
+position = Vector2( 237, 99 )
+texture = ExtResource( 44 )

@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=46 format=2]
+[gd_resource type="TileSet" load_steps=47 format=2]
 
 [ext_resource path="res://assets/hole.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -43,6 +43,7 @@
 [ext_resource path="res://assets/tutorial_arrows/arrow_left_3.png" type="Texture" id=41]
 [ext_resource path="res://assets/nudge_north.png" type="Texture" id=42]
 [ext_resource path="res://assets/tutorial_arrows/arrow_down_3.png" type="Texture" id=43]
+[ext_resource path="res://assets/spikes.png" type="Texture" id=44]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -606,3 +607,17 @@ frame_2/delay_sec = 0.0
 37/shape_one_way_margin = 0.0
 37/shapes = [  ]
 37/z_index = 0
+38/name = "Spikes"
+38/texture = ExtResource( 44 )
+38/tex_offset = Vector2( 0, 0 )
+38/modulate = Color( 1, 1, 1, 1 )
+38/region = Rect2( 0, 0, 16, 16 )
+38/tile_mode = 0
+38/occluder_offset = Vector2( 8, 8 )
+38/navigation_offset = Vector2( 8, 8 )
+38/shape_offset = Vector2( 0, 0 )
+38/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+38/shape_one_way = false
+38/shape_one_way_margin = 0.0
+38/shapes = [  ]
+38/z_index = 0

@@ -41,6 +41,7 @@ enum Tiles {
 	NudgeSouth,
 	NudgeNorth,
 	NudgeEast,
+	Spikes,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -179,6 +180,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.NudgeSouth);
 	picker_array.append(Tiles.NudgeNorth);
 	picker_array.append(Tiles.NudgeEast);
+	picker_array.append(Tiles.Spikes);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -584,6 +586,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
 		Tiles.NudgeEast:
 			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
+		Tiles.Spikes:
+			text = "Spikes: When a Player steps on Spikes: Lose 1 HP.";
 	return text;
 	
 func picker_tooltip() -> void:

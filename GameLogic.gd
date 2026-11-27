@@ -149,6 +149,7 @@ enum Tiles {
 	NudgeSouth,
 	NudgeNorth,
 	NudgeEast,
+	Spikes,
 }
 
 # information about the level
@@ -951,6 +952,7 @@ var has_cloneshimmer : bool = false;
 var has_vault : bool = false;
 var has_icefloe : bool = false;
 var has_nudges : bool = false;
+var has_spikes : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -1041,6 +1043,8 @@ func ready_map() -> void:
 			has_nudges = true;
 		if (any_layer_has_this_tile(Tiles.NudgeEast)):
 			has_nudges = true;
+		if (any_layer_has_this_tile(Tiles.Spikes)):
+			has_spikes = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1515,6 +1519,13 @@ func move_core(actor: Actor, old_pos: Vector2, pos: Vector2, old_dir: Vector2, d
 	if (icefloe_distance > 0):
 		toggle_icefloe(actor, old_pos, old_dir, icefloe_distance, chrono);
 
+func lose_hp(pain: int) -> void:
+	set_actor_var(player, "hp", clamp(player.hp - pain, 0, player.hp_max), Chrono.MOVE);
+	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be made an animation due to Nudges
+	if (player.hp <= 0):
+		# kill the current player
+		end_kill = true;
+
 func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
 is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
@@ -1564,11 +1575,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 				player.exerting = true;
 				# I guess we put the tiredness mechanic here...
 				if (success == Success.Yes and player.hp_max > 0):
-					set_actor_var(player, "hp", clamp(player.hp - actor.pain, 0, player.hp_max), Chrono.MOVE);
-					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #no need to delay, no multiple pushes per turn yet or ever
-					if (player.hp <= 0):
-						# kill the current player
-						end_kill = true;
+					lose_hp(actor.pain);
 						
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		
@@ -1605,6 +1612,14 @@ is_move: bool = false, can_push: bool = true) -> int:
 					add_to_animation_server(actor, [Anim.sfx, "waterenter"]);
 					break;
 					
+		# spikes check (player)
+		if (chrono < Chrono.META_UNDO and has_spikes and actor.actorname == Actor.Name.Player and player.hp_max > 0):
+			for i in range(terrain.size()):
+				var tile = terrain[i];
+				if tile == Tiles.Spikes:
+					add_to_animation_server(actor, [Anim.sfx, "ouch"]);
+					lose_hp(1);
+					
 		# leaving lava (filled) check
 		if (has_lava and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
 			for i in range(old_terrain.size()):
@@ -1640,10 +1655,12 @@ is_move: bool = false, can_push: bool = true) -> int:
 				ko_time /= 3;
 			add_to_animation_server(player, [Anim.spin, spin_time]);
 			add_to_animation_server(player, [Anim.ko, ko_time]);
-			set_actor_var(player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
 			animation_substep(chrono);
 			# make a new player
+			var old_player = player;
 			make_player(old_pos, player.layer, Chrono.MOVE);
+			# make the old player a KO'd after cloning the new player b/c strength/heaviness became copyable characteristics
+			set_actor_var(old_player, "actorname", Actor.Name.Corpse, Chrono.MOVE);
 			if (!has_seen_ko):
 				add_to_animation_server(player, [Anim.stall, 2.56]);
 			add_to_animation_server(player, [Anim.intro, true, true]);
@@ -2023,7 +2040,7 @@ func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
 	else: #Potion
 		set_actor_var(eater, "hp", eater.hp_max, chrono);
 	
-	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #can do this immediately until there's involuntary movement
+	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be made an animation due to Nudges
 	#and also this :D
 	if (eatee.actorname == Actor.Name.HollowHeart):
 		play_sound("magentatimecrystal");
