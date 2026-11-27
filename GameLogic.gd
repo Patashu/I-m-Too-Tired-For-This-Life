@@ -80,6 +80,7 @@ enum Undo {
 	sfx, #4
 	make_player, #5
 	modifier, #6
+	make_actor, #7
 }
 
 # and same for animations
@@ -137,6 +138,7 @@ enum Tiles {
 	Lava,
 	LavaFilled,
 	AmbrosiaPuddle,
+	Cloneshimmer,
 }
 
 # information about the level
@@ -935,6 +937,7 @@ func refresh_puzzles_completed() -> void:
 var has_holes : bool = false;
 var has_lava : bool = false;
 var has_crate_goals : bool = false;
+var has_cloneshimmer : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -993,12 +996,16 @@ func ready_map() -> void:
 
 	has_holes = false;
 	has_crate_goals = false;
+	has_lava = false;
+	has_cloneshimmer = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
 	if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
 		has_lava = true;
 	if (any_layer_has_this_tile(Tiles.CrateGoal)):
 		has_crate_goals = true;
+	if (any_layer_has_this_tile(Tiles.Cloneshimmer)):
+		has_cloneshimmer = true;
 			
 
 	calculate_map_size();
@@ -1122,11 +1129,11 @@ func make_actors() -> void:
 			make_player(player_tile, i, Chrono.TIMELESS);
 	
 	# crates
-	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN, false);
-	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT, false);
-	extract_actors(Tiles.HollowHeart, Actor.Name.HollowHeart, Heaviness.CRYSTAL, Strength.LIGHT, false);
-	extract_actors(Tiles.Potion, Actor.Name.Potion, Heaviness.CRYSTAL, Strength.WOODEN, false);
+	extract_actors(Tiles.StoneBlock, Actor.Name.StoneBlock, Heaviness.IRON, Strength.WOODEN);
+	extract_actors(Tiles.Corpse, Actor.Name.Corpse, Heaviness.IRON, Strength.WOODEN);
+	extract_actors(Tiles.Heart, Actor.Name.Heart, Heaviness.CRYSTAL, Strength.LIGHT);
+	extract_actors(Tiles.HollowHeart, Actor.Name.HollowHeart, Heaviness.CRYSTAL, Strength.LIGHT);
+	extract_actors(Tiles.Potion, Actor.Name.Potion, Heaviness.CRYSTAL, Strength.WOODEN);
 	
 	find_modifiers();
 	
@@ -1183,7 +1190,7 @@ func add_actor_or_goal_at_appropriate_layer_at_back(thing: Sprite, i: int) -> vo
 	terrain_layers[i].add_child(thing);
 	terrain_layers[i].move_child(thing, 0);
 
-func extract_actors(id: int, actorname: int, heaviness: int, strength: int, is_star: bool) -> void:
+func extract_actors(id: int, actorname: int, heaviness: int, strength: int) -> void:
 	var layers_tiles = get_used_cells_by_id_all_layers(id);
 	var count = 0;
 	for i in range(layers_tiles.size()):
@@ -1257,6 +1264,8 @@ func clone_modifiers(old: Actor, new: Actor) -> void:
 	for modifier in old.modifiers_list:
 		attach_modifier(new, -1, Vector2.ZERO, modifier, Chrono.TIMELESS);
 	new.pain = old.pain;
+	new.strength = old.strength;
+	new.heaviness = old.heaviness;
 	add_to_animation_server(new, [Anim.update_pain, new.pain]);
 
 func calculate_map_size() -> void:
@@ -1431,10 +1440,15 @@ func make_actor(actorname: int, pos: Vector2, is_character: bool, i: int, chrono
 	actor.offset = Vector2(cell_size/2, cell_size/2);
 	actor.layer = i;
 	add_actor_or_goal_at_appropriate_layer(actor, i);
-	move_actor_to(actor, pos, chrono, false, false);
+	if (chrono == Chrono.MOVE):
+		actor.pos = pos;
+		actor.position = pos*cell_size;
+		actor.update_graphics();
+	else:
+		move_actor_to(actor, pos, chrono, false, false);
 	actor.sparkle_timer += rng.randf_range(0.0, actor.sparkle_timer_max);
-	#if (chrono < Chrono.META_UNDO):
-	#	print("TODO")
+	if (chrono == Chrono.MOVE):
+		add_undo_event([Undo.make_actor, actor]);
 	return actor;
 
 func move_actor_relative(actor: Actor, dir: Vector2, chrono: int, hypothetical: bool,
@@ -1443,8 +1457,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 	var result = move_actor_to(actor, actor.pos + dir, chrono, hypothetical, is_retro,
 	pushers_list, was_push, is_move, can_push);
 	
-	if (!hypothetical and result == Success.Yes and actor.actorname == Actor.Name.Player and chrono == Chrono.MOVE):
-		var terrain = terrain_in_tile(actor.pos, actor, Chrono.MOVE);
 	return result;
 
 var end_kill : bool = false;
@@ -1462,6 +1474,11 @@ is_move: bool = false, can_push: bool = true) -> int:
 
 	success = try_enter(actor, dir, chrono, can_push, hypothetical, was_push, is_retro, pushers_list);
 	
+	# Cloneshimmer hypothetical check hack
+	if (success == Success.Yes and hypothetical):
+		if (has_cloneshimmer and terrain_in_tile(old_pos, actor, chrono).find(Tiles.Cloneshimmer) >= 0):
+			success = Success.Surprise;
+	
 	if (success == Success.Yes and !hypothetical):
 		
 		if (!is_retro):
@@ -1476,17 +1493,25 @@ is_move: bool = false, can_push: bool = true) -> int:
 		add_undo_event([Undo.move, actor, dir, was_push],
 		chrono_for_maybe_green_actor(actor, chrono));
 
+		var old_terrain = terrain_in_tile(old_pos, actor, chrono);
+		var terrain = terrain_in_tile(pos, actor, chrono);
+
 		#do sound effects for special moves and their undoes
 		if (was_push and is_retro):
 			pass
 			#add_to_animation_server(actor, [Anim.sfx, "unpush"]);
 		if (was_push and !is_retro):
 			add_to_animation_server(actor, [Anim.sfx, "push"]);
+			#Cloneshimmer
+			if (has_cloneshimmer and old_terrain.find(Tiles.Cloneshimmer) >= 0):
+				success = Success.Surprise;
+				var the_rest = make_actor(actor.actorname, old_pos, false, actor.layer, chrono);
+				clone_modifiers(actor, the_rest);
 			# dirty hack - we would really rather have some way to send this information to their Anim.move event
 			if (pushers_list.size() == 1 and pushers_list.has(player)):
 				player.exerting = true;
 				# I guess we put the tiredness mechanic here...
-				if (player.hp_max > 0):
+				if (success == Success.Yes and player.hp_max > 0):
 					set_actor_var(player, "hp", clamp(player.hp - actor.pain, 0, player.hp_max), Chrono.MOVE);
 					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #no need to delay, no multiple pushes per turn yet or ever
 					if (player.hp <= 0):
@@ -1494,8 +1519,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 						end_kill = true;
 						
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
-		
-		var terrain = terrain_in_tile(pos, actor, chrono);
 		
 		# hole check
 		if ((has_holes or has_lava) and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
@@ -1519,7 +1542,6 @@ is_move: bool = false, can_push: bool = true) -> int:
 					
 		# leaving lava (filled) check
 		if (has_lava and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
-			var old_terrain = terrain_in_tile(old_pos, actor, chrono);
 			for i in range(old_terrain.size()):
 				var tile = old_terrain[i];
 				if (tile == Tiles.LavaFilled):
@@ -1533,7 +1555,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 				var id = terrain[i];
 				if (can_attach_modifier(actor, i, actor.pos, id, chrono)):
 					var sprite = attach_modifier(actor, i, actor.pos, id, chrono);
-					add_undo_event([Undo.modifier, actor, i, actor.pos, id, sprite], chrono);
+					if (sprite != null):
+						add_undo_event([Undo.modifier, actor, i, actor.pos, id, sprite], chrono);
 					
 		# this horrible filthy state leaking hack won't compromise me later. right?
 		if (end_kill and actor == player):
@@ -2202,6 +2225,11 @@ func undo_one_event(event: Array, chrono : int) -> void:
 			actor.modifiers_list.erase(id);
 			sprite.get_parent().remove_child(sprite);
 			sprite.queue_free();
+		Undo.make_actor:
+			# Remove the new actor from the game.
+			var actor = event[1];
+			actors.remove(actors.find(actor));
+			actor.queue_free();
 
 func meta_undo_a_restart() -> bool:
 	var meta_undo_a_restart_type = 0;

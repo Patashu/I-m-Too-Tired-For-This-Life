@@ -14,6 +14,9 @@ var is_character : bool = false
 var hp: int = 0
 var hp_max: int = 0;
 var pain: int = 1;
+# animation hack for pain
+var old_pain : int = 1;
+var new_pain : int = 1;
 #modifiers
 var modifiers_list : Array = [];
 # sparkles
@@ -61,6 +64,7 @@ enum Name {
 func update_graphics() -> void:
 	var tex = get_next_texture();
 	set_next_texture(tex, facing_dir);
+	update_pain();
 
 func get_next_texture() -> Texture:
 	if (fade_tween != null):
@@ -147,6 +151,27 @@ func set_next_texture(tex: Texture, facing_dir_at_the_time: Vector2) -> void:
 				animation_frame = 0;
 				flip_h = false;
 			
+func update_pain() -> void:
+	if (new_pain != old_pain):
+		old_pain = new_pain;
+	# delete all existing pain/heal sprites
+	for child in get_children():
+		if child is Sprite:
+			if child.texture == preload("res://assets/heal_mod.png") or child.texture == preload("res://assets/pain_mod.png"):
+				self.remove_child(child);
+				child.queue_free();
+	# create and place new ones
+	var pain_symbols = pain - 1;
+	var tex = preload("res://assets/pain_mod.png");
+	if (pain_symbols < 0):
+		tex = preload("res://assets/heal_mod.png");
+		pain_symbols *= -1;
+	for i in range(pain_symbols):
+		var sprite = Sprite.new();
+		self.add_child(sprite);
+		sprite.texture = tex;
+		sprite.centered = false;
+		sprite.position = i*Vector2(4, 4)-Vector2(2, 2)*(pain_symbols-1);
 
 func pushable(by_actor: Actor) -> bool:
 	if (just_moved):
@@ -475,25 +500,8 @@ func _process(delta: float) -> void:
 					sprite.modulate = Color("F8E5D7");
 					gamelogic.overactorsparticles.add_child(sprite);
 			13: #update_pain
-				var new_pain = current_animation[1];
-				# delete all existing pain/heal sprites
-				for child in get_children():
-					if child is Sprite:
-						if child.texture == preload("res://assets/heal_mod.png") or child.texture == preload("res://assets/pain_mod.png"):
-							self.remove_child(child);
-							child.queue_free();
-				# create and place new ones
-				var pain_symbols = pain - 1;
-				var tex = preload("res://assets/pain_mod.png");
-				if (pain_symbols < 0):
-					tex = preload("res://assets/heal_mod.png");
-					pain_symbols *= -1;
-				for i in range(pain_symbols):
-					var sprite = Sprite.new();
-					self.add_child(sprite);
-					sprite.texture = tex;
-					sprite.centered = false;
-					sprite.position = i*Vector2(4, 4)-Vector2(2, 2)*(pain_symbols-1);
+				new_pain = current_animation[1];
+				update_pain();
 				is_done = true;
 		if (is_done):
 			animations.pop_front();

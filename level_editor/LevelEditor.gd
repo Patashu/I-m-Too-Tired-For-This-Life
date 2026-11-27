@@ -30,6 +30,7 @@ enum Tiles {
 	Lava,
 	LavaFilled,
 	AmbrosiaPuddle,
+	Cloneshimmer,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -154,6 +155,7 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Lava);
 	picker_array.append(Tiles.LavaFilled);
 	picker_array.append(Tiles.AmbrosiaPuddle);
+	picker_array.append(Tiles.Cloneshimmer);
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
@@ -540,6 +542,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Lava (Filled): After the heavy weight of a Block leaves this tile, transform back into Lava. ((Should there be versions that react to Player and Other? Or that turn into Wall?))"
 		Tiles.AmbrosiaPuddle:
 			text = "Ambrosia Puddle: Restricted Sides of Actors being pushed off of this tile are ignored. ((This is my official Pathology Playground submission. Should it be single use?))"
+		Tiles.Cloneshimmer:
+			text = "Cloneshimmer: An Actor on this tile is treated as an infinitely tall stack. When pushing this stack, if you would succeed, instead a new block is cloned into the destination and you remain in place. ((Should this cost HP?))"
 	return text;
 	
 func picker_tooltip() -> void:
