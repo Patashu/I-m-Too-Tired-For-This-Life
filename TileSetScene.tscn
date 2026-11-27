@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=2]
+[gd_scene load_steps=49 format=2]
 
 [ext_resource path="res://assets/heart_full.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -44,6 +44,8 @@
 [ext_resource path="res://assets/nudge_north.png" type="Texture" id=42]
 [ext_resource path="res://assets/tutorial_arrows/arrow_down_3.png" type="Texture" id=43]
 [ext_resource path="res://assets/spikes.png" type="Texture" id=44]
+[ext_resource path="res://assets/strong_mod.png" type="Texture" id=45]
+[ext_resource path="res://assets/light_mod.png" type="Texture" id=46]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -222,3 +224,11 @@ texture = ExtResource( 40 )
 [node name="Spikes" type="Sprite" parent="."]
 position = Vector2( 237, 99 )
 texture = ExtResource( 44 )
+
+[node name="StrongMod" type="Sprite" parent="."]
+position = Vector2( 219, 55 )
+texture = ExtResource( 45 )
+
+[node name="LightMod" type="Sprite" parent="."]
+position = Vector2( 228, 55 )
+texture = ExtResource( 46 )

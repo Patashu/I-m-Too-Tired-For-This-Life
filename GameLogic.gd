@@ -150,6 +150,8 @@ enum Tiles {
 	NudgeNorth,
 	NudgeEast,
 	Spikes,
+	StrongMod,
+	LightMod,
 }
 
 # information about the level
@@ -1242,7 +1244,7 @@ func extract_actors(id: int, actorname: int, heaviness: int, strength: int) -> v
 			actor.update_graphics();
 
 var loose_modifiers : bool = false;
-var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast, Tiles.PainMod, Tiles.HealMod];
+var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast, Tiles.PainMod, Tiles.HealMod, Tiles.StrongMod, Tiles.LightMod];
 var infinite_modifiers_list : Array = [Tiles.HealMod, Tiles.PainMod];
 func find_modifiers() -> void:
 	loose_modifiers = false;
@@ -1290,7 +1292,7 @@ func attach_modifier(actor, i, tile, id, chrono) -> Sprite:
 			Actor.Name.StoneBlock:
 				sprite.modulate.a = 1.0;
 			_:
-				sprite.modulate.a = 0.5;
+				sprite.modulate.a = 0.8;
 		actor.modifiers_list.append(id);
 	if (chrono == Chrono.TIMELESS):
 		terrain_layers[i].set_cellv(tile, -1);
@@ -1967,7 +1969,14 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 		pushers_list.append(actor);
 		for actor_there in pushables_there:
 			# Strength Rule
-			if !strength_check(actor.strength, actor_there.heaviness) or !directionality_check(dir, actor_there, chrono):
+			var str_mod = 0;
+			var hvy_mod = 0;
+			if (is_custom):
+				if (actor.modifiers_list.find(Tiles.StrongMod) >= 0):
+					str_mod += 1;
+				if (actor_there.modifiers_list.find(Tiles.LightMod) >= 0):
+					hvy_mod -= 1;
+			if !strength_check(actor.strength + str_mod, actor_there.heaviness + hvy_mod) or !directionality_check(dir, actor_there, chrono):
 				pushers_list.pop_back();
 				return Success.No;
 		var result = Success.Yes;

@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=47 format=2]
+[gd_resource type="TileSet" load_steps=49 format=2]
 
 [ext_resource path="res://assets/hole.png" type="Texture" id=1]
 [ext_resource path="res://assets/filled.png" type="Texture" id=2]
@@ -44,6 +44,8 @@
 [ext_resource path="res://assets/nudge_north.png" type="Texture" id=42]
 [ext_resource path="res://assets/tutorial_arrows/arrow_down_3.png" type="Texture" id=43]
 [ext_resource path="res://assets/spikes.png" type="Texture" id=44]
+[ext_resource path="res://assets/strong_mod.png" type="Texture" id=45]
+[ext_resource path="res://assets/light_mod.png" type="Texture" id=46]
 
 [sub_resource type="AnimatedTexture" id=1]
 frames = 4
@@ -621,3 +623,31 @@ frame_2/delay_sec = 0.0
 38/shape_one_way_margin = 0.0
 38/shapes = [  ]
 38/z_index = 0
+39/name = "StrongMod"
+39/texture = ExtResource( 45 )
+39/tex_offset = Vector2( 0, 0 )
+39/modulate = Color( 1, 1, 1, 1 )
+39/region = Rect2( 0, 0, 16, 16 )
+39/tile_mode = 0
+39/occluder_offset = Vector2( 8, 8 )
+39/navigation_offset = Vector2( 8, 8 )
+39/shape_offset = Vector2( 0, 0 )
+39/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+39/shape_one_way = false
+39/shape_one_way_margin = 0.0
+39/shapes = [  ]
+39/z_index = 0
+40/name = "LightMod"
+40/texture = ExtResource( 46 )
+40/tex_offset = Vector2( 0, 0 )
+40/modulate = Color( 1, 1, 1, 1 )
+40/region = Rect2( 0, 0, 16, 16 )
+40/tile_mode = 0
+40/occluder_offset = Vector2( 8, 8 )
+40/navigation_offset = Vector2( 8, 8 )
+40/shape_offset = Vector2( 0, 0 )
+40/shape_transform = Transform2D( 1, 0, 0, 1, 0, 0 )
+40/shape_one_way = false
+40/shape_one_way_margin = 0.0
+40/shapes = [  ]
+40/z_index = 0
