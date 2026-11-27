@@ -134,6 +134,8 @@ enum Tiles {
 	Potion,
 	PainMod,
 	HealMod,
+	Lava,
+	LavaFilled,
 }
 
 # information about the level
@@ -930,6 +932,7 @@ func refresh_puzzles_completed() -> void:
 			specific_puzzles_completed.push_back(false);
 
 var has_holes : bool = false;
+var has_lava : bool = false;
 var has_crate_goals : bool = false;
 
 func ready_map() -> void:
@@ -991,6 +994,8 @@ func ready_map() -> void:
 	has_crate_goals = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
+	if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
+		has_lava = true;
 	if (any_layer_has_this_tile(Tiles.CrateGoal)):
 		has_crate_goals = true;
 			
@@ -1331,6 +1336,7 @@ func prepare_audio() -> void:
 	sounds["infloop"] = preload("res://sfx/infloop.ogg");
 	sounds["broken"] = preload("res://sfx/broken.ogg");
 	sounds["crashland"] = preload("res://sfx/crashland.ogg");
+	sounds["dig"] = preload("res://sfx/dig.ogg");
 
 	#music_tracks.append(preload("res://music/Eternal Edifice.ogg"));
 	#music_info.append("Patashu - Eternal Edifice");
@@ -1491,7 +1497,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 		var terrain = terrain_in_tile(pos, actor, chrono);
 		
 		# hole check
-		if (has_holes and chrono < Chrono.META_UNDO):
+		if ((has_holes or has_lava) and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
 			var non_air_in_tile_count = 0;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
@@ -1499,14 +1505,25 @@ is_move: bool = false, can_push: bool = true) -> int:
 					non_air_in_tile_count += 1;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
-				if tile == Tiles.Hole:
-					add_hole_sprite(actor, i);
+				if tile == Tiles.Hole or tile == Tiles.Lava:
+					add_hole_sprite(actor, i, tile);
 					set_actor_var(actor, "broken", true, chrono);
-					var greenness = Greenness.Mundane;
 					var dest = Tiles.Floor;
 					if (non_air_in_tile_count > 1):
 						dest = -1;
-					maybe_change_terrain(actor, actor.pos, i, false, greenness, chrono, dest);
+					if (tile == Tiles.Lava):
+						dest = Tiles.LavaFilled;
+					maybe_change_terrain(actor, actor.pos, i, false, Greenness.Mundane, chrono, dest);
+					break;
+					
+		# leaving lava (filled) check
+		if (has_lava and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
+			var old_terrain = terrain_in_tile(old_pos, actor, chrono);
+			for i in range(old_terrain.size()):
+				var tile = old_terrain[i];
+				if (tile == Tiles.LavaFilled):
+					maybe_change_terrain(actor, old_pos, i, false, Greenness.Mundane, chrono, Tiles.Lava);
+					add_to_animation_server(actor, [Anim.sfx, "dig"]);
 					break;
 					
 		# loose modifiers check
@@ -1642,7 +1659,7 @@ chrono: int, new_tile: int, assumed_old_tile: int = -2, animation_nonce: int = -
 		set_cellv_maybe_rotation(new_tile, pos, layer);
 
 		add_undo_event([Undo.change_terrain, actor, pos, layer, old_tile, new_tile, animation_nonce], chrono);
-		if (chrono == Chrono.MOVE and old_tile == Tiles.Hole):
+		if (chrono == Chrono.MOVE and (old_tile == Tiles.Hole or old_tile == Tiles.Lava)):
 			add_to_animation_server(actor, [Anim.fall]);
 		
 	return Success.Surprise;
@@ -1704,6 +1721,8 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 					flash_terrain = id;
 					flash_colour = black_color;
 			Tiles.Hole:
+				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.StoneBlock);
+			Tiles.Lava:
 				result = no_if_true_yes_if_false(actor.actorname != Actor.Name.StoneBlock);
 		if result != Success.Yes:
 			return result;
@@ -1870,11 +1889,14 @@ func end_lose() -> void:
 		won_fade_started = false;
 		player.modulate.a = 1;
 		
-func add_hole_sprite(actor: ActorBase, layer: int) -> void:
+func add_hole_sprite(actor: ActorBase, layer: int, tile: int) -> void:
 	var sprite = Sprite.new();
 	hole_sprites[actor.pos] = sprite;
 	sprite.position = actor.pos*cell_size + Vector2(cell_size/2, cell_size/2);
-	sprite.texture = preload("res://assets/hole_solidblack.png");
+	if (tile == Tiles.Hole):
+		sprite.texture = preload("res://assets/hole_solidblack.png");
+	else:
+		sprite.texture = preload("res://assets/lava.png");
 	add_actor_or_goal_at_appropriate_layer_at_back(sprite, layer);
 
 func set_actor_var(actor: ActorBase, prop: String, value, chrono: int,

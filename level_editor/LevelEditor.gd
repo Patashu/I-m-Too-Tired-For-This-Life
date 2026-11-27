@@ -27,6 +27,8 @@ enum Tiles {
 	Potion,
 	PainMod,
 	HealMod,
+	Lava,
+	LavaFilled,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -140,14 +142,16 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Potion);
 	picker_array.append(Tiles.PainMod);
 	picker_array.append(Tiles.HealMod);
-	picker_array.append(Tiles.OneWayWest);
-	picker_array.append(Tiles.OneWaySouth);
-	picker_array.append(Tiles.OneWayNorth);
-	picker_array.append(Tiles.OneWayEast);
 	picker_array.append(Tiles.RestrictedWest);
 	picker_array.append(Tiles.RestrictedSouth);
 	picker_array.append(Tiles.RestrictedNorth);
 	picker_array.append(Tiles.RestrictedEast);
+	picker_array.append(Tiles.OneWayWest);
+	picker_array.append(Tiles.OneWaySouth);
+	picker_array.append(Tiles.OneWayNorth);
+	picker_array.append(Tiles.OneWayEast);
+	picker_array.append(Tiles.Lava);
+	picker_array.append(Tiles.LavaFilled);
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
@@ -495,7 +499,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Heart:
 			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas with 9- Max HP: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
 		Tiles.HollowHeart:
-			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) (This can lower you to 0 max HP!)"
+			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) ((This can lower you to 0 max HP! Should I keep that?))"
 		Tiles.Potion:
 			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumabnles. If stepped on by Malas with missing HP: Consume to refill HP."
 		Tiles.Hole:
@@ -528,6 +532,10 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Pain Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 more HP (cumulatively) to push."
 		Tiles.HealMod:
 			text = "Heal Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 less HP (cumulatively, can go negative) to push."
+		Tiles.Lava:
+			text = "Lava: Hole, except it becomes Lava (Filled). ((N Lava ending in a Block Goal = 2^N Blocks required to win. Use One Way or Vault to allow Malas to escape.))"
+		Tiles.LavaFilled:
+			text = "Lava (Filled): After the heavy weight of a Block leaves this tile, transform back into Lava. ((Should there be versions that react to Player and Other? Or that turn into Wall?))"
 	return text;
 	
 func picker_tooltip() -> void:
