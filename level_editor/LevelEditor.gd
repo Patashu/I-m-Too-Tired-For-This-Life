@@ -513,7 +513,7 @@ func tooltip_for_tile(tile: int) -> String:
 		-1:
 			text = "";
 		Tiles.Wall:
-			text = "Wall: Solid."
+			text = "Wall: Solid unless that Actor is already on a Wall."
 		Tiles.Player:
 			text = "Player: In the other Earth beyond the veil, where celestial Dolphins practice magic and serpents see beyond time, Malas really just wants to study magic, but when everyone else in the Guild is busy, he's tasked with retrieving the Chronal Fragment... Even though he's so frail he can only push three times per life. Sigh."
 		Tiles.Win:
@@ -567,13 +567,13 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Cloneshimmer:
 			text = "Cloneshimmer: An Actor on this tile is treated as an infinitely tall stack. When pushing this stack, if you would succeed, instead a new block is cloned into the destination and you remain in place. ((Should this cost HP?))"
 		Tiles.VaultWest:
-			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.VaultSouth:
-			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.VaultNorth:
-			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.VaultEast:
-			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.IcefloeOff:
 			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
 		Tiles.IcefloeOn:
