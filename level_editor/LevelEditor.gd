@@ -25,6 +25,8 @@ enum Tiles {
 	NoOther,
 	HollowHeart,
 	Potion,
+	PainMod,
+	HealMod,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -136,6 +138,8 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.Heart);
 	picker_array.append(Tiles.HollowHeart);
 	picker_array.append(Tiles.Potion);
+	picker_array.append(Tiles.PainMod);
+	picker_array.append(Tiles.HealMod);
 	picker_array.append(Tiles.OneWayWest);
 	picker_array.append(Tiles.OneWaySouth);
 	picker_array.append(Tiles.OneWayNorth);
@@ -520,6 +524,10 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "No Player: Solid to Players (but not to KO'd Malases)."
 		Tiles.NoOther:
 			text = "No Other: Solid to actors that aren't Stone Blocks or Players (KO'd Malases, Hearts, etc)."
+		Tiles.PainMod:
+			text = "Pain Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 more HP (cumulatively) to push."
+		Tiles.HealMod:
+			text = "Heal Mod: Modifier. (Attaches to an actor entering or starting in this tile. Clones inherit modifiers.) That actor costs 1 less HP (cumulatively, can go negative) to push."
 	return text;
 	
 func picker_tooltip() -> void:

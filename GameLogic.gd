@@ -97,6 +97,7 @@ enum Anim {
 	spin, #10
 	ko, #11
 	fall, #12
+	update_pain, #13
 }
 
 enum Greenness {
@@ -131,6 +132,8 @@ enum Tiles {
 	NoOther,
 	HollowHeart,
 	Potion,
+	PainMod,
+	HealMod,
 }
 
 # information about the level
@@ -1188,7 +1191,8 @@ func extract_actors(id: int, actorname: int, heaviness: int, strength: int, is_s
 			actor.update_graphics();
 
 var loose_modifiers : bool = false;
-var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast];
+var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast, Tiles.PainMod, Tiles.HealMod];
+var infinite_modifiers_list : Array = [Tiles.HealMod, Tiles.PainMod];
 func find_modifiers() -> void:
 	loose_modifiers = false;
 	if (is_custom):
@@ -1214,23 +1218,29 @@ func can_attach_modifier(actor, i, tile, id, chrono) -> bool:
 		return false;
 	if actor.pos != tile:
 		return false;
-	match id:
-		_:
-			return actor.modifiers_list.find(id) < 0;
+	if id in infinite_modifiers_list:
+		return true;
+	return actor.modifiers_list.find(id) < 0;
 
 func attach_modifier(actor, i, tile, id, chrono) -> Sprite:
-	var sprite = Sprite.new();
-	actor.add_child(sprite);
-	sprite.texture = terrainmap.tile_set.tile_get_texture(id);
-	sprite.centered = false;
-	match actor.actorname:
-		Actor.Name.StoneBlock:
-			sprite.modulate.a = 1.0;
-		_:
-			sprite.modulate.a = 0.5;
-	match id:
-		_:
-			actor.modifiers_list.append(id);
+	var sprite : Sprite = null;
+	if (id in infinite_modifiers_list):
+		match id:
+			Tiles.PainMod:
+				set_actor_var(actor, "pain", actor.pain + 1, chrono);
+			Tiles.HealMod:
+				set_actor_var(actor, "pain", actor.pain - 1, chrono);
+	else:
+		sprite = Sprite.new();
+		actor.add_child(sprite);
+		sprite.texture = terrainmap.tile_set.tile_get_texture(id);
+		sprite.centered = false;
+		match actor.actorname:
+			Actor.Name.StoneBlock:
+				sprite.modulate.a = 1.0;
+			_:
+				sprite.modulate.a = 0.5;
+		actor.modifiers_list.append(id);
 	if (chrono == Chrono.TIMELESS):
 		terrain_layers[i].set_cellv(tile, -1);
 	else:
@@ -1240,6 +1250,8 @@ func attach_modifier(actor, i, tile, id, chrono) -> Sprite:
 func clone_modifiers(old: Actor, new: Actor) -> void:
 	for modifier in old.modifiers_list:
 		attach_modifier(new, -1, Vector2.ZERO, modifier, Chrono.TIMELESS);
+	new.pain = old.pain;
+	add_to_animation_server(new, [Anim.update_pain, new.pain]);
 
 func calculate_map_size() -> void:
 	map_x_max = 0;
@@ -1468,7 +1480,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 				player.exerting = true;
 				# I guess we put the tiredness mechanic here...
 				if (player.hp_max > 0):
-					set_actor_var(player, "hp", player.hp - 1, Chrono.MOVE);
+					set_actor_var(player, "hp", clamp(player.hp - actor.pain, 0, player.hp_max), Chrono.MOVE);
 					hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #no need to delay, no multiple pushes per turn yet or ever
 					if (player.hp <= 0):
 						# kill the current player
@@ -1873,9 +1885,9 @@ is_retro: bool = false, _retro_old_value = null) -> void:
 	if (old_value == value):
 		return
 	actor.set(prop, value);
-	
-	if (prop == "broken" and value and actor == player):
-		add_to_animation_server(actor, [Anim.sfx, "ouch"]);
+		
+	if (prop == "pain"):
+		add_to_animation_server(actor, [Anim.update_pain, value]);
 		
 	if (prop == "actorname"):
 		#TODO: better way to keep these in sync with starting values?
