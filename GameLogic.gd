@@ -139,6 +139,10 @@ enum Tiles {
 	LavaFilled,
 	AmbrosiaPuddle,
 	Cloneshimmer,
+	VaultWest,
+	VaultSouth,
+	VaultNorth,
+	VaultEast,
 }
 
 # information about the level
@@ -938,6 +942,7 @@ var has_holes : bool = false;
 var has_lava : bool = false;
 var has_crate_goals : bool = false;
 var has_cloneshimmer : bool = false;
+var has_vault : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -998,6 +1003,7 @@ func ready_map() -> void:
 	has_crate_goals = false;
 	has_lava = false;
 	has_cloneshimmer = false;
+	has_vault = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
 	if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
@@ -1006,7 +1012,14 @@ func ready_map() -> void:
 		has_crate_goals = true;
 	if (any_layer_has_this_tile(Tiles.Cloneshimmer)):
 		has_cloneshimmer = true;
-			
+	if (any_layer_has_this_tile(Tiles.VaultWest)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultSouth)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultNorth)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultEast)):
+		has_vault = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1332,6 +1345,7 @@ func prepare_audio() -> void:
 	sounds["involuntarybumpother"] = preload("res://sfx/involuntarybumpother.ogg");
 	sounds["greentimecrystal"] = preload("res://sfx/greentimecrystal.ogg");
 	sounds["magentatimecrystal"] = preload("res://sfx/magentatimecrystal.ogg");
+	sounds["heavycoyote"] = preload("res://sfx/heavycoyote.ogg");
 	sounds["bump"] = preload("res://sfx/bump.ogg");
 	sounds["push"] = preload("res://sfx/push.ogg");
 	sounds["metaredo"] = preload("res://sfx/metaredo.ogg");
@@ -1461,6 +1475,18 @@ is_move: bool = false, can_push: bool = true) -> int:
 
 var end_kill : bool = false;
 
+func move_core(actor: Actor, pos: Vector2, chrono: int, was_push: bool = false, is_move: bool = false) -> void:
+	var dir = pos - actor.pos;
+	var old_pos = actor.pos;
+	actor.pos = pos;
+	
+	# do facing change now before move happens
+	if (is_move and actor.is_character):
+		set_actor_var(actor, "facing_dir", dir, Chrono.MOVE);
+	
+	add_undo_event([Undo.move, actor, dir, was_push],
+	chrono_for_maybe_green_actor(actor, chrono));
+
 func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
 is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
@@ -1484,14 +1510,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 		if (!is_retro):
 			#hack for forever wonder colour 'remembered I pushed'
 			was_push = pushers_list.size() > 0;
-		actor.pos = pos;
-		
-		# do facing change now before move happens
-		if (is_move and actor.is_character):
-			set_actor_var(actor, "facing_dir", dir, Chrono.MOVE);
-		
-		add_undo_event([Undo.move, actor, dir, was_push],
-		chrono_for_maybe_green_actor(actor, chrono));
+		move_core(actor, pos, chrono, was_push, is_move);
 
 		var old_terrain = terrain_in_tile(old_pos, actor, chrono);
 		var terrain = terrain_in_tile(pos, actor, chrono);
@@ -1590,11 +1609,35 @@ is_move: bool = false, can_push: bool = true) -> int:
 			# involuntary bump sfx (want this for stumbling during resimulation
 			if (is_retro):
 				add_to_animation_server(actor, [Anim.sfx, "involuntarybumpother"], false);
-		# bump animation always happens, I think?
-		# unlike in Entwined Time, let's try NOT adding the bump at the start
-		add_to_animation_server(actor, [Anim.bump, dir, actor.broken], false);
+		# one last chance to Step Up Your Game anyway
+		if (vault_opportunity(actor, old_pos, dir, chrono)):
+			success = Success.Yes;
+			if (!hypothetical):
+				add_to_animation_server(actor, [Anim.sfx, "heavycoyote"], false);
+				move_core(actor, pos, chrono, was_push, is_move);
+				add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
+		else:
+			# bump animation always happens, I think?
+			# unlike in Entwined Time, let's try NOT adding the bump at the start
+			add_to_animation_server(actor, [Anim.bump, dir, actor.broken], false);
 	
 	return success;
+
+func vault_opportunity(actor: Actor, pos: Vector2, dir: Vector2, chrono: int) -> bool:
+	if (!has_vault):
+		return false;
+	if (actor.actorname != Actor.Name.Player):
+		return false;
+	var terrain = terrain_in_tile(pos, actor, chrono);
+	if (dir.x > 0 and terrain.find(Tiles.VaultEast) >= 0):
+		return true;
+	if (dir.x < 0 and terrain.find(Tiles.VaultWest) >= 0):
+		return true;
+	if (dir.y > 0 and terrain.find(Tiles.VaultSouth) >= 0):
+		return true;
+	if (dir.y < 0 and terrain.find(Tiles.VaultNorth) >= 0):
+		return true;
+	return false;
 
 func actors_in_tile(pos: Vector2) -> Array:
 	var result = [];

@@ -31,6 +31,10 @@ enum Tiles {
 	LavaFilled,
 	AmbrosiaPuddle,
 	Cloneshimmer,
+	VaultWest,
+	VaultSouth,
+	VaultNorth,
+	VaultEast,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -159,6 +163,10 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
+	picker_array.append(Tiles.VaultWest);
+	picker_array.append(Tiles.VaultSouth);
+	picker_array.append(Tiles.VaultNorth);
+	picker_array.append(Tiles.VaultEast);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -544,6 +552,14 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Ambrosia Puddle: Restricted Sides of Actors being pushed off of this tile are ignored. ((This is my official Pathology Playground submission. Should it be single use?))"
 		Tiles.Cloneshimmer:
 			text = "Cloneshimmer: An Actor on this tile is treated as an infinitely tall stack. When pushing this stack, if you would succeed, instead a new block is cloned into the destination and you remain in place. ((Should this cost HP?))"
+		Tiles.VaultWest:
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+		Tiles.VaultSouth:
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+		Tiles.VaultNorth:
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+		Tiles.VaultEast:
+			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
 	return text;
 	
 func picker_tooltip() -> void:
