@@ -145,6 +145,10 @@ enum Tiles {
 	VaultEast,
 	IcefloeOff,
 	IcefloeOn,
+	NudgeWest,
+	NudgeSouth,
+	NudgeNorth,
+	NudgeEast,
 }
 
 # information about the level
@@ -946,6 +950,7 @@ var has_crate_goals : bool = false;
 var has_cloneshimmer : bool = false;
 var has_vault : bool = false;
 var has_icefloe : bool = false;
+var has_nudges : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -1008,6 +1013,7 @@ func ready_map() -> void:
 	has_cloneshimmer = false;
 	has_vault = false;
 	has_icefloe = false;
+	has_nudges = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
 	if (is_custom):
@@ -1027,6 +1033,14 @@ func ready_map() -> void:
 			has_vault = true;
 		if (any_layer_has_this_tile(Tiles.IcefloeOff) or any_layer_has_this_tile(Tiles.IcefloeOn)):
 			has_icefloe = true;
+		if (any_layer_has_this_tile(Tiles.NudgeWest)):
+			has_nudges = true;
+		if (any_layer_has_this_tile(Tiles.NudgeSouth)):
+			has_nudges = true;
+		if (any_layer_has_this_tile(Tiles.NudgeNorth)):
+			has_nudges = true;
+		if (any_layer_has_this_tile(Tiles.NudgeEast)):
+			has_nudges = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1537,7 +1551,8 @@ is_move: bool = false, can_push: bool = true) -> int:
 		if (was_push and is_retro):
 			pass
 			#add_to_animation_server(actor, [Anim.sfx, "unpush"]);
-		if (was_push and !is_retro):
+		# hack battle between fwc and ittftl for cloneshimmer + nudge
+		if ((was_push or passed_in_was_push) and !is_retro):
 			add_to_animation_server(actor, [Anim.sfx, "push"]);
 			#Cloneshimmer
 			if (has_cloneshimmer and old_terrain.find(Tiles.Cloneshimmer) >= 0):
@@ -2676,7 +2691,24 @@ func character_move(dir: Vector2) -> bool:
 
 var char_to_dir : Dictionary = { "w": Vector2.UP, "a": Vector2.LEFT, "s": Vector2.DOWN, "d": Vector2.RIGHT };
 
+
 func time_passes(chrono: int) -> void:
+	animation_substep(chrono);
+	
+	if (has_nudges):
+		# Nudges activate
+		var directions = [Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2.RIGHT];
+		# have to write it like this because new actors might start existing mid-nudging
+		for i in range(actors.size()):
+			var actor = actors[i];
+			var terrain = terrain_in_tile(actor.pos, actor, chrono);
+			var dir = Vector2.ZERO;
+			for id in terrain:
+				if id >= Tiles.NudgeWest and id <= Tiles.NudgeEast:
+					dir += directions[id - Tiles.NudgeWest];
+			if (dir != Vector2.ZERO):
+				var attempt = move_actor_relative(actor, dir, chrono, false, false, [], true);
+					
 	animation_substep(chrono);
 	
 func currently_fast_replay() -> bool:

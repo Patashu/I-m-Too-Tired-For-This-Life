@@ -37,6 +37,10 @@ enum Tiles {
 	VaultEast,
 	IcefloeOff,
 	IcefloeOn,
+	NudgeWest,
+	NudgeSouth,
+	NudgeNorth,
+	NudgeEast,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -171,6 +175,10 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.VaultSouth);
 	picker_array.append(Tiles.VaultNorth);
 	picker_array.append(Tiles.VaultEast);
+	picker_array.append(Tiles.NudgeWest);
+	picker_array.append(Tiles.NudgeSouth);
+	picker_array.append(Tiles.NudgeNorth);
+	picker_array.append(Tiles.NudgeEast);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -568,6 +576,14 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
 		Tiles.IcefloeOn:
 			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
+		Tiles.NudgeWest:
+			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
+		Tiles.NudgeSouth:
+			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
+		Tiles.NudgeNorth:
+			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
+		Tiles.NudgeEast:
+			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
 	return text;
 	
 func picker_tooltip() -> void:
