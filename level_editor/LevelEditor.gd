@@ -517,7 +517,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Player:
 			text = "Player: In the other Earth beyond the veil, where celestial Dolphins practice magic and serpents see beyond time, Malas really just wants to study magic, but when everyone else in the Guild is busy, he's tasked with retrieving the Chronal Fragment... Even though he's so frail he can only push three times per life. Sigh."
 		Tiles.Win:
-			text = "Goal: If there are multiple Goals, all other Goals must be filled by a KO'd Malas."
+			text = "Goal: If there are multiple Goals, all other Goals must be filled by a Malas (KO'd or not)."
 		Tiles.StoneBlock:
 			text = "Stone Block: An ordinary Sokoban block."
 		Tiles.Corpse:
