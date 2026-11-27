@@ -143,6 +143,8 @@ enum Tiles {
 	VaultSouth,
 	VaultNorth,
 	VaultEast,
+	IcefloeOff,
+	IcefloeOn,
 }
 
 # information about the level
@@ -943,6 +945,7 @@ var has_lava : bool = false;
 var has_crate_goals : bool = false;
 var has_cloneshimmer : bool = false;
 var has_vault : bool = false;
+var has_icefloe : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -1004,22 +1007,26 @@ func ready_map() -> void:
 	has_lava = false;
 	has_cloneshimmer = false;
 	has_vault = false;
+	has_icefloe = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
-	if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
-		has_lava = true;
-	if (any_layer_has_this_tile(Tiles.CrateGoal)):
-		has_crate_goals = true;
-	if (any_layer_has_this_tile(Tiles.Cloneshimmer)):
-		has_cloneshimmer = true;
-	if (any_layer_has_this_tile(Tiles.VaultWest)):
-		has_vault = true;
-	if (any_layer_has_this_tile(Tiles.VaultSouth)):
-		has_vault = true;
-	if (any_layer_has_this_tile(Tiles.VaultNorth)):
-		has_vault = true;
-	if (any_layer_has_this_tile(Tiles.VaultEast)):
-		has_vault = true;
+	if (is_custom):
+		if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
+			has_lava = true;
+		if (any_layer_has_this_tile(Tiles.CrateGoal)):
+			has_crate_goals = true;
+		if (any_layer_has_this_tile(Tiles.Cloneshimmer)):
+			has_cloneshimmer = true;
+		if (any_layer_has_this_tile(Tiles.VaultWest)):
+			has_vault = true;
+		if (any_layer_has_this_tile(Tiles.VaultSouth)):
+			has_vault = true;
+		if (any_layer_has_this_tile(Tiles.VaultNorth)):
+			has_vault = true;
+		if (any_layer_has_this_tile(Tiles.VaultEast)):
+			has_vault = true;
+		if (any_layer_has_this_tile(Tiles.IcefloeOff) or any_layer_has_this_tile(Tiles.IcefloeOn)):
+			has_icefloe = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1341,11 +1348,19 @@ func prepare_audio() -> void:
 	sounds["introfwc"] = preload("res://sfx/introfwc.ogg");
 	sounds["outrofwc"] = preload("res://sfx/outrofwc.ogg");
 	
-	#old SFX still in use (afaik)
-	sounds["involuntarybumpother"] = preload("res://sfx/involuntarybumpother.ogg");
+	#old SFX still in use (custom elements)
 	sounds["greentimecrystal"] = preload("res://sfx/greentimecrystal.ogg");
 	sounds["magentatimecrystal"] = preload("res://sfx/magentatimecrystal.ogg");
 	sounds["heavycoyote"] = preload("res://sfx/heavycoyote.ogg");
+	sounds["dig"] = preload("res://sfx/dig.ogg");
+	sounds["waterenter"] = preload("res://sfx/waterenter.ogg");
+	sounds["waterexit"] = preload("res://sfx/waterexit.ogg");
+	
+	#old SFX still in use (base elements)
+	sounds["crashland"] = preload("res://sfx/crashland.ogg");
+	
+	#old SFX still in use (afaik) (core)
+	sounds["involuntarybumpother"] = preload("res://sfx/involuntarybumpother.ogg");
 	sounds["bump"] = preload("res://sfx/bump.ogg");
 	sounds["push"] = preload("res://sfx/push.ogg");
 	sounds["metaredo"] = preload("res://sfx/metaredo.ogg");
@@ -1359,8 +1374,6 @@ func prepare_audio() -> void:
 	sounds["usegreenality"] = preload("res://sfx/usegreenality.ogg");
 	sounds["infloop"] = preload("res://sfx/infloop.ogg");
 	sounds["broken"] = preload("res://sfx/broken.ogg");
-	sounds["crashland"] = preload("res://sfx/crashland.ogg");
-	sounds["dig"] = preload("res://sfx/dig.ogg");
 
 	#music_tracks.append(preload("res://music/Eternal Edifice.ogg"));
 	#music_info.append("Patashu - Eternal Edifice");
@@ -1475,9 +1488,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 
 var end_kill : bool = false;
 
-func move_core(actor: Actor, pos: Vector2, chrono: int, was_push: bool = false, is_move: bool = false) -> void:
-	var dir = pos - actor.pos;
-	var old_pos = actor.pos;
+func move_core(actor: Actor, old_pos: Vector2, pos: Vector2, old_dir: Vector2, dir: Vector2, chrono: int, was_push: bool = false, is_move: bool = false) -> void:
 	actor.pos = pos;
 	
 	# do facing change now before move happens
@@ -1486,11 +1497,15 @@ func move_core(actor: Actor, pos: Vector2, chrono: int, was_push: bool = false, 
 	
 	add_undo_event([Undo.move, actor, dir, was_push],
 	chrono_for_maybe_green_actor(actor, chrono));
+	
+	if (icefloe_distance > 0):
+		toggle_icefloe(actor, old_pos, old_dir, icefloe_distance, chrono);
 
 func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
 is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
 	var dir = pos - actor.pos;
+	var old_dir = dir;
 	var old_pos = actor.pos;
 	# TODO: need to check how much of this v is still relevant or what to make it
 	#hack for forever wonder colour 'remembered I pushed'
@@ -1499,6 +1514,9 @@ is_move: bool = false, can_push: bool = true) -> int:
 	var success = Success.No;
 
 	success = try_enter(actor, dir, chrono, can_push, hypothetical, was_push, is_retro, pushers_list);
+	if (icefloe_distance > -1):
+		pos = old_pos + dir*icefloe_distance;
+		dir *= icefloe_distance;
 	
 	# Cloneshimmer hypothetical check hack
 	if (success == Success.Yes and hypothetical):
@@ -1510,7 +1528,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 		if (!is_retro):
 			#hack for forever wonder colour 'remembered I pushed'
 			was_push = pushers_list.size() > 0;
-		move_core(actor, pos, chrono, was_push, is_move);
+		move_core(actor, old_pos, pos, old_dir, dir, chrono, was_push, is_move);
 
 		var old_terrain = terrain_in_tile(old_pos, actor, chrono);
 		var terrain = terrain_in_tile(pos, actor, chrono);
@@ -1557,6 +1575,19 @@ is_move: bool = false, can_push: bool = true) -> int:
 					if (tile == Tiles.Lava):
 						dest = Tiles.LavaFilled;
 					maybe_change_terrain(actor, actor.pos, i, false, Greenness.Mundane, chrono, dest);
+					break;
+					
+		# icefloe check (block)
+		if (has_icefloe and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
+			for i in range(terrain.size()):
+				var tile = terrain[i];
+				if tile == Tiles.IcefloeOff or tile == Tiles.IcefloeOn:
+					set_actor_var(actor, "broken", true, chrono);
+					var dest = Tiles.IcefloeOn;
+					if (tile == Tiles.IcefloeOn):
+						dest = Tiles.IcefloeOff;
+					maybe_change_terrain(actor, actor.pos, i, false, Greenness.Mundane, chrono, dest);
+					add_to_animation_server(actor, [Anim.sfx, "waterenter"]);
 					break;
 					
 		# leaving lava (filled) check
@@ -1614,7 +1645,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 			success = Success.Yes;
 			if (!hypothetical):
 				add_to_animation_server(actor, [Anim.sfx, "heavycoyote"], false);
-				move_core(actor, pos, chrono, was_push, is_move);
+				move_core(actor, old_pos, pos, old_dir, dir, chrono, was_push, is_move);
 				add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		else:
 			# bump animation always happens, I think?
@@ -1826,7 +1857,47 @@ func directionality_check(dir: Vector2, actor_there: Actor, chrono: int) -> bool
 		return false;
 	return true;
 	
+func stepping_onto_new_icefloe(actor: Actor, dir: Vector2, chrono: int) -> bool:
+	if (!has_icefloe):
+		return false;
+	if (actor.actorname != Actor.Name.Player):
+		return false;
+	var terrain = terrain_in_tile(actor.pos, actor, chrono);
+	if (terrain.find(Tiles.IcefloeOff) >= 0):
+		return false;
+	if (terrain.find(Tiles.IcefloeOn) >= 0):
+		return false;
+	terrain = terrain_in_tile(actor.pos+dir, actor, chrono);
+	if (terrain.find(Tiles.IcefloeOff) >= 0):
+		return true;
+	if (terrain.find(Tiles.IcefloeOn) >= 0):
+		return true;
+	return false;
+	
+func icefloe_distance(actor: Actor, dir: Vector2, chrono: int) -> int:
+	for i in range(99):
+		var dest = actor.pos+dir*(i+1);
+		var terrain = terrain_in_tile(dest, actor, chrono);
+		if (terrain.find(Tiles.IcefloeOn) >= 0):
+			return (i+1);
+		elif (terrain.find(Tiles.IcefloeOff) < 0):
+			return -1;
+	return -1;
+	
+func toggle_icefloe(actor: Actor, old_pos: Vector2, dir: Vector2, distance: int, chrono: int) -> void:
+	add_to_animation_server(actor, [Anim.sfx, "waterexit"]);
+	for i in range(distance):
+		var dest = old_pos+dir*(i+1);
+		var terrain = terrain_in_tile(dest, actor, chrono);
+		if (terrain.find(Tiles.IcefloeOn) >= 0):
+			maybe_change_terrain(actor, dest, terrain.find(Tiles.IcefloeOn), false, Greenness.Mundane, chrono, Tiles.IcefloeOff);
+		elif (terrain.find(Tiles.IcefloeOff) >= 0):
+			maybe_change_terrain(actor, dest, terrain.find(Tiles.IcefloeOff), false, Greenness.Mundane, chrono, Tiles.IcefloeOn);
+	
+var icefloe_distance : int = -1; #more hacky local-global state!
+	
 func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothetical: bool, was_push: bool, is_retro: bool = false, pushers_list: Array = []) -> int:
+	icefloe_distance = -1;
 	var dest = actor.pos + dir;
 	if (chrono >= Chrono.TIMELESS):
 		return Success.Yes;
@@ -1840,6 +1911,14 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 			add_to_animation_server(actor, [Anim.afterimage_at, terrainmap.tile_set.tile_get_texture(flash_terrain), terrainmap.map_to_world(dest), flash_colour]);
 			flash_terrain = -1;
 		return solidity_check;
+		
+	# icefloe redirect
+	if (stepping_onto_new_icefloe(actor, dir, chrono)):
+		icefloe_distance = icefloe_distance(actor, dir, chrono);
+		if (icefloe_distance <= -1):
+			return Success.No;
+		else:
+			dest = actor.pos + dir*icefloe_distance;
 	
 	# handle pushing
 	var actors_there = actors_in_tile(dest);

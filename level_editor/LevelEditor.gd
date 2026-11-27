@@ -35,6 +35,8 @@ enum Tiles {
 	VaultSouth,
 	VaultNorth,
 	VaultEast,
+	IcefloeOff,
+	IcefloeOn,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -160,6 +162,8 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.LavaFilled);
 	picker_array.append(Tiles.AmbrosiaPuddle);
 	picker_array.append(Tiles.Cloneshimmer);
+	picker_array.append(Tiles.IcefloeOff);
+	picker_array.append(Tiles.IcefloeOn);
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
@@ -560,6 +564,10 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
 		Tiles.VaultEast:
 			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((While elevated, should you be able to walk to adjacent tall things without any further checks?))"
+		Tiles.IcefloeOff:
+			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
+		Tiles.IcefloeOn:
+			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If a Block enters Icefloe: Consume the Block and toggle it. ((N Icefloe let you cross 2^N times. Not well defined for Other Actors and may lead to gameplay and animation bugs.))"
 	return text;
 	
 func picker_tooltip() -> void:
