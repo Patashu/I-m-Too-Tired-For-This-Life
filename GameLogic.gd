@@ -1365,18 +1365,8 @@ func prepare_audio() -> void:
 	sounds["spin"] = preload("res://sfx/spin.ogg");
 	sounds["ko"] = preload("res://sfx/ko.ogg");
 	
-	#FWC SFX
-	sounds["spliceflower"] = preload("res://sfx/spliceflower.ogg");
-	sounds["wonderchange"] = preload("res://sfx/wonderchange.ogg");
-	sounds["wonderend"] = preload("res://sfx/wonderend.ogg");
-	sounds["whereblock"] = preload("res://sfx/whereblock.ogg");
-	sounds["surpriseblock"] = preload("res://sfx/surpriseblock.ogg");
-	sounds["ouch"] = preload("res://sfx/ouch.ogg");
-	sounds["theuniverse"] = preload("res://sfx/theuniverse.ogg");
-	sounds["introfwc"] = preload("res://sfx/introfwc.ogg");
-	sounds["outrofwc"] = preload("res://sfx/outrofwc.ogg");
-	
 	#old SFX still in use (custom elements)
+	sounds["ouch"] = preload("res://sfx/ouch.ogg");
 	sounds["greentimecrystal"] = preload("res://sfx/greentimecrystal.ogg");
 	sounds["magentatimecrystal"] = preload("res://sfx/magentatimecrystal.ogg");
 	sounds["heavycoyote"] = preload("res://sfx/heavycoyote.ogg");
