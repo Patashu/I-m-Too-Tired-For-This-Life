@@ -100,6 +100,7 @@ enum Anim {
 	fall, #12
 	update_pain, #13
 	eat_heart, #14
+	dust_ring, #15
 }
 
 enum Greenness {
@@ -1710,6 +1711,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 			success = Success.Yes;
 			if (!hypothetical):
 				add_to_animation_server(actor, [Anim.sfx, "heavycoyote"], false);
+				add_to_animation_server(actor, [Anim.dust_ring], false);
 				move_core(actor, old_pos, pos, old_dir, dir, chrono, was_push, is_move);
 				add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		else:

@@ -474,19 +474,7 @@ func do_one_animation(delta: float) -> bool:
 						gamelogic.play_sound("ko");
 					is_done = true;
 					gamelogic.has_seen_ko = true;
-					for i in range(10):
-						var sprite = Sprite.new();
-						sprite.set_script(preload("res://FadingSprite.gd"));
-						sprite.texture = preload("res://assets/dust.png")
-						sprite.hframes = 7;
-						sprite.vframes = 1;
-						sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
-						sprite.fadeout_timer_max = 1.0;
-						sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
-						sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-						sprite.centered = true;
-						sprite.modulate = Color("F8E5D7");
-						gamelogic.underterrainfolder.add_child(sprite);
+					dust_ring(1.0, gamelogic.underterrainfolder);
 				else:
 					is_done = false;
 				var s = 2;
@@ -503,19 +491,7 @@ func do_one_animation(delta: float) -> bool:
 				if (hole != null):
 					hole.queue_free();
 					gamelogic.hole_sprites.erase(pos);
-				for i in range(10):
-					var sprite = Sprite.new();
-					sprite.set_script(preload("res://FadingSprite.gd"));
-					sprite.texture = preload("res://assets/dust.png")
-					sprite.hframes = 7;
-					sprite.vframes = 1;
-					sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
-					sprite.fadeout_timer_max = 0.4;
-					sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
-					sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-					sprite.centered = true;
-					sprite.modulate = Color("F8E5D7");
-					gamelogic.overactorsparticles.add_child(sprite);
+				dust_ring(0.4, gamelogic.overactorsparticles);
 			13: #update_pain
 				new_pain = current_animation[1];
 				update_pain();
@@ -534,8 +510,27 @@ func do_one_animation(delta: float) -> bool:
 				eater.add_child(sparklespawner);
 				is_done = true;
 				do_another_now = true;
+			15: #dust_ring
+				dust_ring(0.4, gamelogic.underterrainfolder);
+				is_done = true;
+				do_another_now = true;
 		if (is_done):
 			animations.pop_front();
 			if (!do_another_now):
 				animation_timer = 0;
 	return do_another_now;
+
+func dust_ring(fadeout_timer_max: float, destination : Node):
+	for i in range(10):
+		var sprite = Sprite.new();
+		sprite.set_script(preload("res://FadingSprite.gd"));
+		sprite.texture = preload("res://assets/dust.png")
+		sprite.hframes = 7;
+		sprite.vframes = 1;
+		sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
+		sprite.fadeout_timer_max = fadeout_timer_max;
+		sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
+		sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+		sprite.centered = true;
+		sprite.modulate = Color("F8E5D7");
+		destination.add_child(sprite);
