@@ -1396,6 +1396,8 @@ func prepare_audio() -> void:
 	music_tracks.append(preload("res://music/A Quest for Peace.ogg"));
 	music_info.append("Patashu - A Quest for Peace");
 	music_db.append(0.0);
+	for music in music_tracks:
+		music.loop = true;
 	
 	for i in range (8):
 		var speaker = AudioStreamPlayer.new();
