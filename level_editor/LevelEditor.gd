@@ -531,7 +531,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.HollowHeart:
 			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) ((This can lower you to 0 max HP! Should I keep that?))"
 		Tiles.Potion:
-			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumabnles. If stepped on by Malas with missing HP: Consume to refill HP."
+			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumables. If stepped on by Malas with missing HP: Consume to refill HP."
 		Tiles.Hole:
 			text = "Hole: Solid except to Blocks which mutually destroy each other."
 		Tiles.CrateGoal:
@@ -583,9 +583,9 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.VaultEast:
 			text = "Vault: After a Player fails to move in that direction: Climb on top of it anyway. ((Should there be versions that work on Block and Other too?))"
 		Tiles.IcefloeOff:
-			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
+			text = "Icefloe (Off): Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
 		Tiles.IcefloeOn:
-			text = "Icefloe: Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
+			text = "Icefloe (On): Has an On/Off state. If a Player isn't on Icefloe and moves onto Icefloe: Scan ahead for an Icefloe (On). If one is not found: Solid. If one is found: Put the player on that Icefloe (On), and swap the state of all Icefloe checked. If any other Actor enters Icefloe: Consume and toggle. ((N Icefloe let you cross 2^N times.))"
 		Tiles.NudgeWest:
 			text = "Nudge: At end of turn, Actors on Nudges attempt to move in that direction. ((Multiple Nudges on the same tile add their directions.)) ((May lead to gameplay and animation bugs.)) ((May have priority bugs.)) ((Should work properly with Cloneshimmer.))"
 		Tiles.NudgeSouth:
