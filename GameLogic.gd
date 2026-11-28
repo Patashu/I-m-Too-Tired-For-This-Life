@@ -1364,6 +1364,7 @@ func prepare_audio() -> void:
 	sounds["respawn"] = preload("res://sfx/respawn.ogg");
 	sounds["spin"] = preload("res://sfx/spin.ogg");
 	sounds["ko"] = preload("res://sfx/ko.ogg");
+	sounds["outro"] = preload("res://sfx/outro.ogg");
 	
 	#old SFX still in use (custom elements)
 	sounds["ouch"] = preload("res://sfx/ouch.ogg");
@@ -1390,7 +1391,6 @@ func prepare_audio() -> void:
 	sounds["step"] = preload("res://sfx/step.ogg");
 	sounds["switch"] = preload("res://sfx/switch.ogg");
 	sounds["usegreenality"] = preload("res://sfx/usegreenality.ogg");
-	sounds["infloop"] = preload("res://sfx/infloop.ogg");
 	sounds["broken"] = preload("res://sfx/broken.ogg");
 
 	music_tracks.append(preload("res://music/A Quest for Peace.ogg"));
@@ -2280,8 +2280,7 @@ func check_won(chrono: int) -> void:
 					custom_string = custom_string.replace(annotated_authors_replay, level_info.level_replay);
 				floating_text("Test successful, recorded replay!");
 		if (won == true and !doing_replay):
-#			if (!just_showed_lore3):
-#				play_won("outrofwc");
+			play_won("outro");
 			var levels_save_data = save_file["levels"];
 			if (!levels_save_data.has(level_name)):
 				levels_save_data[level_name] = {};
@@ -3667,7 +3666,7 @@ func _process(delta: float) -> void:
 	if (lost_speaker.playing and lost_speaker.volume_db > -30):
 		new_fanfare_duck_db += lost_speaker.volume_db + 30;
 	if (won_speaker.playing and won_speaker.volume_db > -30):
-		new_fanfare_duck_db += won_speaker.volume_db + 10; # try ducking less for won
+		new_fanfare_duck_db += won_speaker.volume_db + 20; #adjusting duck amount for ITTFTL outro
 	if (new_fanfare_duck_db > 0):
 		fanfare_duck_db = new_fanfare_duck_db;
 	else:
