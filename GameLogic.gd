@@ -393,9 +393,9 @@ func time_to_start() -> void:
 	target_track = 0;
 	fadeout_timer = 0.0;
 	if (first_intro):
-		fadeout_timer_max = 2.0;
+		fadeout_timer_max = 1.4;
 	if (!first_intro):
-		fadeout_timer_max = 3.0;
+		fadeout_timer_max = 1.4;
 		intro_hop();
 	hoping_to_restart_music = false;
 
@@ -1403,9 +1403,9 @@ func prepare_audio() -> void:
 	sounds["infloop"] = preload("res://sfx/infloop.ogg");
 	sounds["broken"] = preload("res://sfx/broken.ogg");
 
-	#music_tracks.append(preload("res://music/Eternal Edifice.ogg"));
-	#music_info.append("Patashu - Eternal Edifice");
-	#music_db.append(3.0);
+	music_tracks.append(preload("res://music/A Quest for Peace.ogg"));
+	music_info.append("Patashu - A Quest for Peace");
+	music_db.append(0.0);
 	
 	for i in range (8):
 		var speaker = AudioStreamPlayer.new();
@@ -1679,6 +1679,9 @@ is_move: bool = false, can_push: bool = true) -> int:
 				# hack because we want this to happen after the push sfx and move take place, which is one frame later
 				call_deferred("add_to_ui_stack", a);
 				#add_to_ui_stack(a);
+				music_speaker.stop();
+				#hack fix for restarting the music if you do something strange while it's stopped
+				hoping_to_restart_music = true;
 			end_kill = false;
 			# let everything else finish first
 			animation_substep(chrono);

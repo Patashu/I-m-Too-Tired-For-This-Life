@@ -393,6 +393,8 @@ func do_one_animation(delta: float) -> bool:
 							gamelogic.play_sound("respawn");
 					if (cut and animation_timer == 99):
 						gamelogic.cut_sound();
+				if (gamelogic.hoping_to_restart_music):
+					gamelogic.fadeout_timer_max = 1.4;
 				gamelogic.Shade.on = false;
 				is_done = true;
 				visible = true;
