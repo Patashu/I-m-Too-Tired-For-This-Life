@@ -1396,6 +1396,7 @@ func prepare_audio() -> void:
 	music_tracks.append(preload("res://music/A Quest for Peace.ogg"));
 	music_info.append("Patashu - A Quest for Peace");
 	music_db.append(0.0);
+	# automatically loopify music if I forget
 	for music in music_tracks:
 		music.loop = true;
 	
