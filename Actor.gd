@@ -521,16 +521,17 @@ func do_one_animation(delta: float) -> bool:
 	return do_another_now;
 
 func dust_ring(fadeout_timer_max: float, destination : Node):
-	for i in range(10):
-		var sprite = Sprite.new();
-		sprite.set_script(preload("res://FadingSprite.gd"));
-		sprite.texture = preload("res://assets/dust.png")
-		sprite.hframes = 7;
-		sprite.vframes = 1;
-		sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
-		sprite.fadeout_timer_max = fadeout_timer_max;
-		sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
-		sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
-		sprite.centered = true;
-		sprite.modulate = Color("F8E5D7");
-		destination.add_child(sprite);
+	if (!gamelogic.currently_fast_replay()):
+		for i in range(10):
+			var sprite = Sprite.new();
+			sprite.set_script(preload("res://FadingSprite.gd"));
+			sprite.texture = preload("res://assets/dust.png")
+			sprite.hframes = 7;
+			sprite.vframes = 1;
+			sprite.frame = gamelogic.rng.randi_range(0, sprite.hframes - 1);
+			sprite.fadeout_timer_max = fadeout_timer_max;
+			sprite.velocity = Vector2(gamelogic.rng.randf_range(16, 32), 0).rotated(gamelogic.rng.randf_range(0, PI*2));
+			sprite.position = position + Vector2(gamelogic.cell_size/2, gamelogic.cell_size/2);
+			sprite.centered = true;
+			sprite.modulate = Color("F8E5D7");
+			destination.add_child(sprite);

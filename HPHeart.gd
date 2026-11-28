@@ -45,22 +45,23 @@ func fill(new_state: bool, chrono: int):
 		if (chrono == 0):
 			#spray dust
 			var rng = gamelogic.rng;
-			for i in range(60):
-				var sprite = Sprite.new();
-				sprite.set_script(preload("res://FadingSprite.gd"));
-				sprite.texture = preload("res://assets/pixel.png")
-				var colors = [bubble_color_2, dust_color, dust_color, dust_color_2, dust_color_2];
-				sprite.modulate = colors[rng.randi_range(0, colors.size()-1)];
-				sprite.position = Vector2(rng.randf_range(4, 12), rng.randf_range(4, 12)); #todo: circle?
-				sprite.centered = true;
-				sprite.fadeout_timer_max = 1.0;
-				sprite.fadeout_timer = rng.randf_range(0, sprite.fadeout_timer_max);
-				sprite.velocity = Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, -16));
-				sprite.velocity.x += sprite.position.x - 8;
-				sprite.sine_mult = rng.randf_range(0.0, 6.0);
-				sprite.sine_timer = rng.randf_range(0.5, 1.0);
-				sprite.sine_offset = rng.randf_range(0.0, sprite.sine_timer);
-				self.add_child(sprite);
+			if (!gamelogic.currently_fast_replay()):
+				for i in range(60):
+					var sprite = Sprite.new();
+					sprite.set_script(preload("res://FadingSprite.gd"));
+					sprite.texture = preload("res://assets/pixel.png")
+					var colors = [bubble_color_2, dust_color, dust_color, dust_color_2, dust_color_2];
+					sprite.modulate = colors[rng.randi_range(0, colors.size()-1)];
+					sprite.position = Vector2(rng.randf_range(4, 12), rng.randf_range(4, 12)); #todo: circle?
+					sprite.centered = true;
+					sprite.fadeout_timer_max = 1.0;
+					sprite.fadeout_timer = rng.randf_range(0, sprite.fadeout_timer_max);
+					sprite.velocity = Vector2(rng.randf_range(-2, 2), rng.randf_range(-2, -16));
+					sprite.velocity.x += sprite.position.x - 8;
+					sprite.sine_mult = rng.randf_range(0.0, 6.0);
+					sprite.sine_timer = rng.randf_range(0.5, 1.0);
+					sprite.sine_offset = rng.randf_range(0.0, sprite.sine_timer);
+					self.add_child(sprite);
 	full = new_state;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
