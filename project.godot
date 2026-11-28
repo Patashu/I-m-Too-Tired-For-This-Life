@@ -251,6 +251,7 @@ _global_script_class_icons={
 config/name="I'm Too Tired For This Life"
 config/description="A 1 screen puzzle game made for Confounding Calendar 2026 with Godot v3.5.3."
 run/main_scene="res://LevelScene.tscn"
+boot_splash/image="res://assets/boot_splash.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=false
 boot_splash/bg_color=Color( 0.0392157, 0.0392157, 0.0862745, 1 )
