@@ -553,9 +553,9 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.RestrictedEast:
 			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor can't be pushed from that side."
 		Tiles.StrongMod:
-			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has +1 Strength."
+			text = "Strong Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has +1 Strength."
 		Tiles.LightMod:
-			text = "Restricted Side: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has -1 Heaviness."
+			text = "Light Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has -1 Heaviness."
 		Tiles.NoStone:
 			text = "No Stone: Solid to Stone Blocks."
 		Tiles.NoPlayer:
