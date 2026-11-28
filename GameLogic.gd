@@ -94,11 +94,12 @@ enum Anim {
 	stall, #6
 	intro, #7
 	outro, #8
-	change_hp, #9
+	update_hp, #9
 	spin, #10
 	ko, #11
 	fall, #12
 	update_pain, #13
+	eat_heart, #14
 }
 
 enum Greenness {
@@ -1020,6 +1021,14 @@ func ready_map() -> void:
 	has_nudges = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
+	if (any_layer_has_this_tile(Tiles.VaultWest)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultSouth)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultNorth)):
+		has_vault = true;
+	if (any_layer_has_this_tile(Tiles.VaultEast)):
+		has_vault = true;
 	if (is_custom):
 		if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
 			has_lava = true;
@@ -1027,14 +1036,6 @@ func ready_map() -> void:
 			has_crate_goals = true;
 		if (any_layer_has_this_tile(Tiles.Cloneshimmer)):
 			has_cloneshimmer = true;
-		if (any_layer_has_this_tile(Tiles.VaultWest)):
-			has_vault = true;
-		if (any_layer_has_this_tile(Tiles.VaultSouth)):
-			has_vault = true;
-		if (any_layer_has_this_tile(Tiles.VaultNorth)):
-			has_vault = true;
-		if (any_layer_has_this_tile(Tiles.VaultEast)):
-			has_vault = true;
 		if (any_layer_has_this_tile(Tiles.IcefloeOff) or any_layer_has_this_tile(Tiles.IcefloeOn)):
 			has_icefloe = true;
 		if (any_layer_has_this_tile(Tiles.NudgeWest)):
@@ -1318,6 +1319,9 @@ func calculate_map_size() -> void:
 				map_x_max = tile.x;
 			if tile.y > map_y_max:
 				map_y_max = tile.y;
+	# hack for ITTFTL to let me have stuff slightly under the bottom
+	if (!is_custom and in_insight_levels == 0):
+		map_y_max -= 1;
 	if ((map_x_max) < map_x_max_max/2 and (map_y_max) < map_y_max_max/2):
 		terrainmap.scale = Vector2(2.0, 2.0);
 	elif (map_x_max > map_x_max_max or map_y_max > map_y_max_max+2):
@@ -1343,6 +1347,9 @@ func calculate_map_size() -> void:
 	underactorsparticles.position = terrainmap.position;
 	overactorsparticles.position = terrainmap.position;
 	checkerboard.rect_position = terrainmap.position;
+	# undo ittftl hack
+	if (!is_custom and in_insight_levels == 0):
+		map_y_max += 1;
 	checkerboard.rect_size = cell_size*Vector2(map_x_max+1, map_y_max+1);
 	# hack for World's Smallest Puzzle!
 	if (map_y_max == 0):
@@ -1508,8 +1515,32 @@ is_move: bool = false, can_push: bool = true) -> int:
 
 var end_kill : bool = false;
 
+func ittftl_eat_ui(actor: Actor, old_pos: Vector2, pos: Vector2, old_dir: Vector2, dir: Vector2, chrono: int, was_push: bool = false, is_move: bool = false) -> void:
+	# check the player is on top of the UI
+	if actor != player:
+		return
+	if pos.y > 1 or pos.y < 0:
+		return
+	if (pos.x < 0):
+		return
+	if player.hp_max <= 0:
+		return
+	if (pos.x <= (player.hp_max)):
+		# TODO: poorly refactored with eat_crystal. Simulate eating one hollow heart but play greentimecrystal.
+		var eater = player;
+		var impulse = -1;
+		set_actor_var(eater, "hp_max", eater.hp_max + impulse, chrono);
+		if (eater.hp > eater.hp_max):
+			set_actor_var(eater, "hp", eater.hp_max, chrono);
+		add_to_animation_server(eater, [Anim.update_hp, player.hp, player.hp_max]);
+		add_to_animation_server(eater, [Anim.eat_heart, "greentimecrystal"]);
+
 func move_core(actor: Actor, old_pos: Vector2, pos: Vector2, old_dir: Vector2, dir: Vector2, chrono: int, was_push: bool = false, is_move: bool = false) -> void:
 	actor.pos = pos;
+	
+	# hack for ITTFTL secret ending - if we step on the side of an hp crystal, eat it
+	if (!is_custom and in_insight_levels == 0):
+		ittftl_eat_ui(actor, old_pos, pos, old_dir, dir, chrono, was_push, is_move);
 	
 	# do facing change now before move happens
 	if (is_move and actor.is_character):
@@ -1523,7 +1554,7 @@ func move_core(actor: Actor, old_pos: Vector2, pos: Vector2, old_dir: Vector2, d
 
 func lose_hp(pain: int) -> void:
 	set_actor_var(player, "hp", clamp(player.hp - pain, 0, player.hp_max), Chrono.MOVE);
-	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be made an animation due to Nudges
+	add_to_animation_server(player, [Anim.update_hp, player.hp, player.hp_max]);
 	if (player.hp <= 0):
 		# kill the current player
 		end_kill = true;
@@ -2049,19 +2080,12 @@ func eat_crystal(eater: Actor, eatee: Actor, chrono: int) -> void:
 	else: #Potion
 		set_actor_var(eater, "hp", eater.hp_max, chrono);
 	
-	hpviewer.update_hp(player.hp, player.hp_max, Chrono.MOVE); #TODO: needs to be made an animation due to Nudges
+	add_to_animation_server(eater, [Anim.update_hp, player.hp, player.hp_max]);
 	#and also this :D
+	var sfx = "greentimecrystal";
 	if (eatee.actorname == Actor.Name.HollowHeart):
-		play_sound("magentatimecrystal");
-	else:
-		play_sound("greentimecrystal");
-	undo_effect_strength = 0.4;
-	undo_effect_per_second = undo_effect_strength*(1);
-	undo_effect_color = red_color;
-	var sparklespawner = Node2D.new();
-	sparklespawner.script = preload("res://SparkleSpawner.gd");
-	sparklespawner.color = red_color;
-	eater.add_child(sparklespawner);
+		sfx = "magentatimecrystal";
+	add_to_animation_server(eater, [Anim.eat_heart, sfx]);
 
 func lose(reason: String, lose_instantly: bool = false, music: String = "lose") -> void:
 	lost = true;
@@ -2161,7 +2185,7 @@ func finish_animations(chrono: int) -> void:
 			for actor in actors:
 				while (actor.animations.size() > 0):
 					actor.animation_timer = 99;
-					actor._process(0);
+					actor.do_one_animation(0);
 				actor.animation_timer = 0;
 			for actor in goals:
 				while (actor.animations.size() > 0):
@@ -2310,7 +2334,10 @@ func check_won(chrono: int) -> void:
 		elif !(doing_replay):
 			then += "\nOr try custom puzzles! (link in itch.io description)";
 		if !doing_replay:
-			winlabel.change_text("You have won! (How many extra pushes could you have done?)\n\nMade by Patashu\nGraphics by Teal Knight\n[" + human_readable_input("ui_accept", 1) + "]: " + then);
+			var extra_text = "";
+			if (!is_custom and player.hp_max == 0):
+				extra_text = "Secret ending! (Is even more pushes possible?)"
+			winlabel.change_text("You have won!\n" + extra_text + "\nMade by Patashu\nGraphics by Teal Knight\n[" + human_readable_input("ui_accept", 1) + "]: " + then);
 		elif doing_replay:
 			winlabel.change_text("You have won!\n\n[" + human_readable_input("ui_accept", 1) + "]: " + then)
 		won_fade_started = false;

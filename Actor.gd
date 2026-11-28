@@ -280,6 +280,13 @@ func _process(delta: float) -> void:
 		
 	
 	# animation system stuff
+	for i in range(99):
+		var do_another_now = do_one_animation(delta);
+		if (!do_another_now):
+			break;
+	
+func do_one_animation(delta: float) -> bool:
+	var do_another_now = false;
 	moving = Vector2.ZERO;
 	if (animations.size() > 0):
 		var current_animation = animations[0];
@@ -353,17 +360,21 @@ func _process(delta: float) -> void:
 					position += current_animation[1]*bump_amount*gamelogic.cell_size;
 			2: #set_next_texture
 				set_next_texture(current_animation[1], current_animation[2]);
+				do_another_now = true;
 			3: #sfx
 				gamelogic.play_sound(current_animation[1]);
+				do_another_now = true;
 			4: #afterimage_at
 				gamelogic.afterimage_terrain(current_animation[1], current_animation[2], current_animation[3]);
+				do_another_now = true;
 			5: #fade
-					if (fade_tween != null):
-						fade_tween.queue_free();
-					fade_tween = Tween.new();
-					self.add_child(fade_tween);
-					fade_tween.interpolate_property(self, "modulate:a", current_animation[1], current_animation[2], current_animation[3]);
-					fade_tween.start();
+				if (fade_tween != null):
+					fade_tween.queue_free();
+				fade_tween = Tween.new();
+				self.add_child(fade_tween);
+				fade_tween.interpolate_property(self, "modulate:a", current_animation[1], current_animation[2], current_animation[3]);
+				fade_tween.start();
+				do_another_now = true;
 			6: #stall
 				animation_timer_max = current_animation[1];
 				animation_timer += delta;
@@ -385,6 +396,7 @@ func _process(delta: float) -> void:
 				gamelogic.Shade.on = false;
 				is_done = true;
 				visible = true;
+				do_another_now = true;
 				update_graphics();
 				gamelogic.undo_effect_color = gamelogic.meta_color;
 				afterimage();
@@ -431,8 +443,12 @@ func _process(delta: float) -> void:
 					region_rect = Rect2(16*xx, 16*0, 16*(1-(animation_timer/animation_timer_max))-2, 16*(1-(animation_timer/animation_timer_max))-2);
 					offset = Vector2(8+8*((animation_timer/animation_timer_max)), 8+8*((animation_timer/animation_timer_max)))
 					is_done = false;
-			9: #change_hp
-				is_done = true; #TODO
+			9: #update_hp
+				var new_hp = current_animation[1];
+				var new_hp_max = current_animation[2];
+				gamelogic.hpviewer.update_hp(new_hp, new_hp_max, 0);
+				is_done = true;
+				do_another_now = true;
 			10: #spin
 				if (animation_timer == 0 and !gamelogic.currently_fast_replay()):
 					gamelogic.play_sound("spin");
@@ -479,6 +495,7 @@ func _process(delta: float) -> void:
 				xx = xx+hframes*4; #5th row
 				frame = xx;
 			12: #fall
+				do_another_now = true;
 				gamelogic.play_sound("crashland");
 				var hole = null;
 				if (gamelogic.hole_sprites.has(pos)):
@@ -503,7 +520,22 @@ func _process(delta: float) -> void:
 				new_pain = current_animation[1];
 				update_pain();
 				is_done = true;
+				do_another_now = true;
+			14: #eat_heart
+				var sfx = current_animation[1];
+				gamelogic.play_sound(sfx);
+				var eater = self;
+				gamelogic.undo_effect_strength = 0.4;
+				gamelogic.undo_effect_per_second = gamelogic.undo_effect_strength*(1);
+				gamelogic.undo_effect_color = gamelogic.red_color;
+				var sparklespawner = Node2D.new();
+				sparklespawner.script = preload("res://SparkleSpawner.gd");
+				sparklespawner.color = gamelogic.red_color;
+				eater.add_child(sparklespawner);
+				is_done = true;
+				do_another_now = true;
 		if (is_done):
 			animations.pop_front();
-			animation_timer = 0;
-		
+			if (!do_another_now):
+				animation_timer = 0;
+	return do_another_now;
