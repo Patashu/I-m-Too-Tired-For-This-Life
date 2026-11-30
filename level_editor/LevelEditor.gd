@@ -268,6 +268,7 @@ func serialize_current_level() -> String:
 	var result = "ITTFTLPuzzleStart: " + level_info.level_name + " by " + level_info.level_author + "\n";
 	var level_metadata = {};
 	var metadatas = ["level_name", "level_author", "level_replay", "starting_hp",
+	"min_max_hp", "max_max_hp",
 	"map_x_max", "map_y_max", #"target_sky"
 	
 	];

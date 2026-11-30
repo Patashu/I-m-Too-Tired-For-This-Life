@@ -179,6 +179,8 @@ var map_y_max_max : int = 18;
 var terrain_layers : Array = []
 var voidlike_puzzle : bool = false;
 var starting_hp : int = 3;
+var min_max_hp : int = 0;
+var max_max_hp : int = 10;
 
 # information about the actors and their state
 var player : Actor = null
@@ -957,6 +959,7 @@ var has_vault : bool = false;
 var has_icefloe : bool = false;
 var has_nudges : bool = false;
 var has_spikes : bool = false;
+var has_hearts : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -994,6 +997,8 @@ func ready_map() -> void:
 		level_author = level_info.level_author;
 		annotated_authors_replay = level_info.level_replay;
 		starting_hp = level_info.starting_hp;
+		min_max_hp = level_info.min_max_hp;
+		max_max_hp = level_info.max_max_hp;
 		if ("$" in annotated_authors_replay):
 			var authors_replay_parts = annotated_authors_replay.split("$");
 			authors_replay = authors_replay_parts[authors_replay_parts.size()-1];
@@ -1049,6 +1054,8 @@ func ready_map() -> void:
 			has_nudges = true;
 		if (any_layer_has_this_tile(Tiles.Spikes)):
 			has_spikes = true;
+		if (any_layer_has_this_tile(Tiles.Heart) or any_layer_has_this_tile(Tiles.HollowHeart)):
+			has_hearts = true;
 
 	calculate_map_size();
 	make_actors();
@@ -2056,9 +2063,9 @@ func can_eat(eater: Actor, eatee: Actor) -> bool:
 		return false
 	if (eater.broken):
 		return false
-	if (eatee.actorname == Actor.Name.Heart and eater.hp_max >= 10):
+	if (eatee.actorname == Actor.Name.Heart and max_max_hp >= 0 and eater.hp_max >= max_max_hp):
 		return false
-	if (eatee.actorname == Actor.Name.HollowHeart and eater.hp_max <= 0):
+	if (eatee.actorname == Actor.Name.HollowHeart and eater.hp_max <= min_max_hp):
 		return false
 	if (eatee.actorname == Actor.Name.Potion and eater.hp >= eater.hp_max):
 		return false
@@ -3022,6 +3029,11 @@ func update_info_labels() -> void:
 	metaredobutton.visible = meta_redo_inputs != "";
 
 	metainfolabel.text = "Turn: " + str(meta_turn);
+	if (has_hearts):
+		var max_max_hp_string = str(max_max_hp);
+		if (max_max_hp == -1):
+			max_max_hp_string = "Ω";
+		metainfolabel.text += "\nMax HP Range: " + str(min_max_hp) + "~" + max_max_hp_string;
 	
 	if (doing_replay):
 		replaybuttons.visible = true;
@@ -3304,7 +3316,8 @@ func serialize_current_level() -> String:
 	var result = "ITTFTLPuzzleStart: " + level_name + " by " + level_author + "\n";
 	var level_metadata = {};
 	var metadatas = ["level_name", "level_author", #"level_replay",
-	"map_x_max", "map_y_max", "starting_hp"
+	"map_x_max", "map_y_max", "starting_hp",
+	"min_max_hp", "max_max_hp",
 	];
 	for metadata in metadatas:
 		level_metadata[metadata] = self.get(metadata);
@@ -3390,12 +3403,17 @@ func deserialize_custom_level(custom: String) -> Node:
 		floating_text("Assert failed: Line 2 should be a valid dictionary")
 		return null;
 	
-	#backwards compat for ITTFTL starting_hp
+	#backwards compat for ITTFTL starting_hp et all
 	if !result.has("starting_hp"):
 		result["starting_hp"] = 3;
+	if !result.has("min_max_hp"):
+		result["min_max_hp"] = 0;
+	if !result.has("max_max_hp"):
+		result["max_max_hp"] = 10;
 	
 	var metadatas = ["level_name", "level_author", "level_replay",
-	"map_x_max", "map_y_max", "target_sky", "layers", "starting_hp"
+	"map_x_max", "map_y_max", "target_sky", "layers", "starting_hp",
+	"min_max_hp", "max_max_hp",
 	];
 	
 	for metadata in metadatas:
