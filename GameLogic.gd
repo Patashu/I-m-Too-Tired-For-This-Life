@@ -1569,6 +1569,7 @@ func move_actor_to(actor: Actor, pos: Vector2, chrono: int, hypothetical: bool,
 is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
 	#ITTFTL: All broken actors can't move.
+	#(TODO: move broken actors out of actors and add an undo event for it?)
 	if (chrono <= Chrono.MOVE and actor.broken):
 		return Success.No;
 	
