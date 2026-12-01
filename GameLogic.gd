@@ -2240,7 +2240,7 @@ func lock_goals() -> bool:
 		for crate_goal in crate_goals:			
 			var crate_goal_satisfied = false;
 			for actor in actors:
-				if actor.pos == crate_goal and actor.actorname == Actor.Name.StoneBlock:
+				if !actor.broken and actor.pos == crate_goal and actor.actorname == Actor.Name.StoneBlock:
 					crate_goal_satisfied = true;
 					break;
 			if (!crate_goal_satisfied):
@@ -2272,7 +2272,7 @@ func check_won(chrono: int) -> void:
 		for goal in goals:
 			var this_goal_satisfied = false;
 			for actor in actors:
-				if (actor.actorname == Actor.Name.Player or actor.actorname == Actor.Name.Corpse):
+				if (!actor.broken and actor.actorname == Actor.Name.Player or actor.actorname == Actor.Name.Corpse):
 					if (actor.pos == goal):
 						this_goal_satisfied = true;
 						break;
