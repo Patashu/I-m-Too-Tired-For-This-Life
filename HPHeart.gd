@@ -62,6 +62,17 @@ func fill(new_state: bool, chrono: int):
 					sprite.sine_timer = rng.randf_range(0.5, 1.0);
 					sprite.sine_offset = rng.randf_range(0.0, sprite.sine_timer);
 					self.add_child(sprite);
+				#try the new heart anim on top
+				var sprite = Sprite.new();
+				sprite.set_script(preload("res://OneTimeSprite.gd"));
+				sprite.texture = preload("res://assets/heart_spritesheet.png");
+				sprite.vframes = 1;
+				sprite.hframes = 8;
+				sprite.frame = 0;
+				sprite.centered = self.centered;
+				sprite.frame_max = sprite.frame + 8;
+				sprite.frame_timer_max = 0.020;
+				self.add_child(sprite);
 	full = new_state;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
