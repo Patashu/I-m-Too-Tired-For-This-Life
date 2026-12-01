@@ -2790,15 +2790,25 @@ func time_passes(chrono: int) -> void:
 	if (has_gravity):
 		# Simplified model of gravity to not worry about edge cases
 		# (stacks, fall speed != 1, fall_dir != Vector2.DOWN, etc)
+		# But we will aimulate airborne, ET jelly style
 		var gravity_actors = [];
 		for actor in actors:
-			if actor.modifiers_list.find(Tiles.GravityMod) >= 0 and actor != player and !actor.broken:
+			if actor.modifiers_list.find(Tiles.GravityMod) >= 0 and actor != player and !actor.broken and !has_moved_up_this_turn(actor):
 				gravity_actors.append(actor);
 		gravity_actors.sort_custom(self, "bottom_up");
 		for actor in gravity_actors:
 			var attempt = move_actor_relative(actor, Vector2.DOWN, chrono, false, false, [], true);
 	
 	animation_substep(chrono);
+	
+func has_moved_up_this_turn(actor: Actor) -> bool:
+	while animation_server.size() <= animation_substep:
+		animation_server.push_back([]);
+	for a in range (animation_substep+1):
+		for anim in animation_server[a]:
+			if anim[0] == actor and anim[1][0] == Anim.move and anim[1][1] == Vector2.UP:
+				return true;
+	return false;
 	
 func bottom_up(a, b) -> bool:
 	return a.pos.y > b.pos.y;	

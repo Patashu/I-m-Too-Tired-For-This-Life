@@ -560,7 +560,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.LightMod:
 			text = "Light Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has -1 Heaviness."
 		Tiles.GravityMod:
-			text = "Gravity Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor experiences 1 tile of gravity at the end of the turn (after Nudges), UNLESS it's the active Player."
+			text = "Gravity Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor experiences 1 tile of gravity at the end of the turn (after Nudges), UNLESS it's the active Player OR it rose this turn."
 		Tiles.NoStone:
 			text = "No Stone: Solid to Stone Blocks."
 		Tiles.NoPlayer:
