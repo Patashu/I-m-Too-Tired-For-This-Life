@@ -1623,7 +1623,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 		add_to_animation_server(actor, [Anim.move, dir, is_retro, false, passed_in_was_push]);
 		
 		# hole check
-		if ((has_holes or has_lava) and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
+		if ((has_holes or has_lava) and actor.actorname == Actor.Name.StoneBlock and !actor.broken and chrono < Chrono.META_UNDO):
 			var non_air_in_tile_count = 0;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
@@ -1643,7 +1643,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 					break;
 					
 		# icefloe check (non-player)
-		if (has_icefloe and actor.actorname != Actor.Name.Player and chrono < Chrono.META_UNDO):
+		if (has_icefloe and actor.actorname != Actor.Name.Player and !actor.broken and chrono < Chrono.META_UNDO):
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.IcefloeOff or tile == Tiles.IcefloeOn:
@@ -1656,7 +1656,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 					break;
 					
 		# spikes check (player)
-		if (chrono < Chrono.META_UNDO and has_spikes and actor.actorname == Actor.Name.Player and player.hp_max > 0):
+		if (chrono < Chrono.META_UNDO and has_spikes and actor.actorname == Actor.Name.Player and !actor.broken and player.hp_max > 0):
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.Spikes:
@@ -1664,7 +1664,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 					lose_hp(1);
 					
 		# leaving lava (filled) check
-		if (has_lava and actor.actorname == Actor.Name.StoneBlock and chrono < Chrono.META_UNDO):
+		if (has_lava and actor.actorname == Actor.Name.StoneBlock and !actor.broken and chrono < Chrono.META_UNDO):
 			for i in range(old_terrain.size()):
 				var tile = old_terrain[i];
 				if (tile == Tiles.LavaFilled):
@@ -1757,7 +1757,7 @@ func actors_in_tile(pos: Vector2) -> Array:
 	return result;
 
 func actor_tangible(actor : Actor) -> bool:
-	return true;
+	return !actor.broken;
 
 func terrain_in_tile(pos: Vector2, actor: Actor = null, chrono: int = Chrono.TIMELESS, xray: bool = false) -> Array:
 	var result = [];
@@ -2061,6 +2061,8 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 
 func can_eat(eater: Actor, eatee: Actor) -> bool:
 	if !eatee.is_heart():
+		return false;
+	if eater.broken:
 		return false;
 	if eatee.broken:
 		return false;
@@ -2778,7 +2780,7 @@ func time_passes(chrono: int) -> void:
 			for id in terrain:
 				if id >= Tiles.NudgeWest and id <= Tiles.NudgeEast:
 					dir += directions[id - Tiles.NudgeWest];
-			if (dir != Vector2.ZERO):
+			if (!actor.broken and dir != Vector2.ZERO):
 				var attempt = move_actor_relative(actor, dir, chrono, false, false, [], true);
 				
 	if (has_gravity):
@@ -2786,7 +2788,7 @@ func time_passes(chrono: int) -> void:
 		# (stacks, fall speed != 1, fall_dir != Vector2.DOWN, etc)
 		var gravity_actors = [];
 		for actor in actors:
-			if actor.modifiers_list.find(Tiles.GravityMod) >= 0 and actor != player:
+			if actor.modifiers_list.find(Tiles.GravityMod) >= 0 and actor != player and !actor.broken:
 				gravity_actors.append(actor);
 		gravity_actors.sort_custom(self, "bottom_up");
 		for actor in gravity_actors:
