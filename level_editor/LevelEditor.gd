@@ -530,9 +530,9 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Corpse:
 			text = "KO'd Malas: Shh. This Malas is just sleeping. (same properties as a Stone Block but can't fill Holes)"
 		Tiles.Heart:
-			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas with 9- Max HP: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
+			text = "Heart: Multipushes into and out of other Actors. If stepped on by Malas with Max HP < Max Max HP level setting: Consume for +1/+1 HP. (This can raise you above 0 max HP!)"
 		Tiles.HollowHeart:
-			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with 1+ Max HP: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) ((This can lower you to 0 max HP! Should I keep that?))"
+			text = "Hollow Heart: Multipushes into and out of other Actors. If stepped on by Malas with Max HP > Min Max HP level setting: Consume for 0/-1 HP. (Your current HP goes down if it's now above your max.) (This can lower you to 0 Max HP!)"
 		Tiles.Potion:
 			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumables. If stepped on by Malas with missing HP: Consume to refill HP."
 		Tiles.Hole:
