@@ -44,6 +44,7 @@ enum Tiles {
 	Spikes,
 	StrongMod,
 	LightMod,
+	GravityMod,
 }
 
 onready var gamelogic = get_tree().get_root().find_node("LevelScene", true, false).gamelogic;
@@ -165,26 +166,27 @@ func initialize_picker_array() -> void:
 	picker_array.append(Tiles.OneWaySouth);
 	picker_array.append(Tiles.OneWayNorth);
 	picker_array.append(Tiles.OneWayEast);
-	picker_array.append(Tiles.Lava);
-	picker_array.append(Tiles.LavaFilled);
-	picker_array.append(Tiles.AmbrosiaPuddle);
-	picker_array.append(Tiles.Cloneshimmer);
-	picker_array.append(Tiles.IcefloeOff);
-	picker_array.append(Tiles.IcefloeOn);
 	picker_array.append(Tiles.NoStone);
 	picker_array.append(Tiles.NoPlayer);
 	picker_array.append(Tiles.NoOther);
-	picker_array.append(Tiles.VaultWest);
-	picker_array.append(Tiles.VaultSouth);
-	picker_array.append(Tiles.VaultNorth);
-	picker_array.append(Tiles.VaultEast);
+	picker_array.append(Tiles.Spikes);
+	picker_array.append(Tiles.AmbrosiaPuddle);
+	picker_array.append(Tiles.Cloneshimmer);
+	picker_array.append(Tiles.Lava);
+	picker_array.append(Tiles.LavaFilled);
+	picker_array.append(Tiles.IcefloeOff);
+	picker_array.append(Tiles.IcefloeOn);
+	picker_array.append(Tiles.StrongMod);
+	picker_array.append(Tiles.LightMod);
+	picker_array.append(Tiles.GravityMod);
 	picker_array.append(Tiles.NudgeWest);
 	picker_array.append(Tiles.NudgeSouth);
 	picker_array.append(Tiles.NudgeNorth);
 	picker_array.append(Tiles.NudgeEast);
-	picker_array.append(Tiles.Spikes);
-	picker_array.append(Tiles.StrongMod);
-	picker_array.append(Tiles.LightMod);
+	picker_array.append(Tiles.VaultWest);
+	picker_array.append(Tiles.VaultSouth);
+	picker_array.append(Tiles.VaultNorth);
+	picker_array.append(Tiles.VaultEast);
 	
 	for i in range(picker_array.size()):
 		var x = i % 21;
@@ -557,6 +559,8 @@ func tooltip_for_tile(tile: int) -> String:
 			text = "Strong Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has +1 Strength."
 		Tiles.LightMod:
 			text = "Light Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor has -1 Heaviness."
+		Tiles.GravityMod:
+			text = "Gravity Mod: Modifier. (Attaches to an Actor entering or starting in this tile. Clones inherit modifiers.) That Actor experiences 1 tile of gravity at the end of the turn (after Nudges), UNLESS it's the active Player."
 		Tiles.NoStone:
 			text = "No Stone: Solid to Stone Blocks."
 		Tiles.NoPlayer:

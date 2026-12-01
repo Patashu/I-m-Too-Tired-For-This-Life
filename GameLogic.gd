@@ -154,6 +154,7 @@ enum Tiles {
 	Spikes,
 	StrongMod,
 	LightMod,
+	GravityMod,
 }
 
 # information about the level
@@ -960,6 +961,7 @@ var has_icefloe : bool = false;
 var has_nudges : bool = false;
 var has_spikes : bool = false;
 var has_hearts : bool = false;
+var has_gravity : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -1025,6 +1027,7 @@ func ready_map() -> void:
 	has_vault = false;
 	has_icefloe = false;
 	has_nudges = false;
+	has_gravity = false;
 	if (any_layer_has_this_tile(Tiles.Hole)):
 		has_holes = true;
 	if (any_layer_has_this_tile(Tiles.VaultWest)):
@@ -1056,6 +1059,8 @@ func ready_map() -> void:
 			has_spikes = true;
 		if (any_layer_has_this_tile(Tiles.Heart) or any_layer_has_this_tile(Tiles.HollowHeart)):
 			has_hearts = true;
+		if (any_layer_has_this_tile(Tiles.GravityMod)):
+			has_gravity = true;
 
 	calculate_map_size();
 	make_actors();
@@ -1253,7 +1258,7 @@ func extract_actors(id: int, actorname: int, heaviness: int, strength: int) -> v
 			actor.update_graphics();
 
 var loose_modifiers : bool = false;
-var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast, Tiles.PainMod, Tiles.HealMod, Tiles.StrongMod, Tiles.LightMod];
+var modifiers_list : Array = [Tiles.RestrictedWest, Tiles.RestrictedSouth, Tiles.RestrictedNorth, Tiles.RestrictedEast, Tiles.PainMod, Tiles.HealMod, Tiles.StrongMod, Tiles.LightMod, Tiles.GravityMod];
 var infinite_modifiers_list : Array = [Tiles.HealMod, Tiles.PainMod];
 func find_modifiers() -> void:
 	loose_modifiers = false;
@@ -2756,6 +2761,9 @@ var char_to_dir : Dictionary = { "w": Vector2.UP, "a": Vector2.LEFT, "s": Vector
 func time_passes(chrono: int) -> void:
 	animation_substep(chrono);
 	
+	if (chrono > Chrono.MOVE):
+		return;
+	
 	if (has_nudges):
 		# Nudges activate
 		var directions = [Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2.RIGHT];
@@ -2769,9 +2777,23 @@ func time_passes(chrono: int) -> void:
 					dir += directions[id - Tiles.NudgeWest];
 			if (dir != Vector2.ZERO):
 				var attempt = move_actor_relative(actor, dir, chrono, false, false, [], true);
-					
+				
+	if (has_gravity):
+		# Simplified model of gravity to not worry about edge cases
+		# (stacks, fall speed != 1, fall_dir != Vector2.DOWN, etc)
+		var gravity_actors = [];
+		for actor in actors:
+			if actor.modifiers_list.find(Tiles.GravityMod) >= 0 and actor != player:
+				gravity_actors.append(actor);
+		gravity_actors.sort_custom(self, "bottom_up");
+		for actor in gravity_actors:
+			var attempt = move_actor_relative(actor, Vector2.DOWN, chrono, false, false, [], true);
+	
 	animation_substep(chrono);
 	
+func bottom_up(a, b) -> bool:
+	return a.pos.y > b.pos.y;	
+
 func currently_fast_replay() -> bool:
 	if (!doing_replay):
 		return false;
