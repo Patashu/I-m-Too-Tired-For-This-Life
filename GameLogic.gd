@@ -1283,6 +1283,8 @@ func find_modifier(id: int) -> void:
 func can_attach_modifier(actor, i, tile, id, chrono) -> bool:
 	if modifiers_list.find(id) < 0:
 		return false;
+	if (actor.broken):
+		return false;
 	if actor.pos != tile:
 		return false;
 	if id in infinite_modifiers_list:
@@ -1570,6 +1572,7 @@ is_retro: bool = false, pushers_list: Array = [], was_push: bool = false,
 is_move: bool = false, can_push: bool = true) -> int:
 	#ITTFTL: All broken actors can't move.
 	#(TODO: move broken actors out of actors and add an undo event for it?)
+	#(The tricky part would be the animation server - it would need to know to run animations on recently exiled actors.)
 	if (chrono <= Chrono.MOVE and actor.broken):
 		return Success.No;
 	
