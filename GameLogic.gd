@@ -1646,7 +1646,7 @@ is_move: bool = false, can_push: bool = true) -> int:
 					if (tile == Tiles.Lava):
 						dest = Tiles.LavaFilled;
 					# not the bottom layer? no floor
-					elif (i > 0):
+					elif (i < terrain.size() - 1):
 						dest = -1;
 					# about to reveal an actor? no floor
 					elif (has_floorboards and actors_in_tile(actor.pos, false) != actors_in_tile(actor.pos, true)):
