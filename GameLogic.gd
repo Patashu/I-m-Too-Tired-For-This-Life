@@ -1865,7 +1865,10 @@ func try_enter_terrain(actor: Actor, pos: Vector2, chrono: int) -> int:
 		var id = terrain[i];
 		match id:
 			Tiles.Wall:
-				result = no_if_true_yes_if_false(terrain_in_tile(actor.pos, actor, chrono).find(Tiles.Wall) < 0);
+				var our_wall_depth = terrain_in_tile(actor.pos, actor, chrono).find(Tiles.Wall);
+				if (our_wall_depth == -1):
+					return Success.No;
+				return no_if_true_yes_if_false(our_wall_depth > i);
 			Tiles.OneWaySouth:
 				result = no_if_true_yes_if_false(pos.y < actor.pos.y);
 				if (result == Success.No):

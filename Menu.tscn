@@ -15,7 +15,7 @@ margin_bottom = 235.0
 rect_pivot_offset = Vector2( 90, 148 )
 theme = ExtResource( 2 )
 custom_styles/normal = ExtResource( 1 )
-text = "I'm Too Tired For This Life v1.22"
+text = "I'm Too Tired For This Life v1.23"
 align = 1
 
 [node name="OkButton" type="Button" parent="Holder"]
