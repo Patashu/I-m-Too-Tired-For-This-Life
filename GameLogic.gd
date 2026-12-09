@@ -214,6 +214,7 @@ var fadeout_timer : float = 0.0;
 var fadeout_timer_max : float = 0.0;
 var fanfare_duck_db : float = 0.0;
 var music_discount : float = -10.0;
+var fanfare_discount : float = -5.0;
 var music_speaker = null;
 var lost_speaker = null;
 var lost_speaker_volume_tween;
@@ -861,7 +862,7 @@ func setup_volume() -> void:
 		music_speaker.volume_db = music_speaker.volume_db + music_discount;
 	if (save_file.has("fanfare_volume")):
 		var value = save_file["fanfare_volume"];
-		won_speaker.volume_db = value + master_volume;
+		won_speaker.volume_db = value + master_volume + fanfare_discount;
 	
 func setup_animation_speed() -> void:
 	var value = save_file["animation_speed"];
