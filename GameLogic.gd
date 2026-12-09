@@ -962,6 +962,7 @@ var has_nudges : bool = false;
 var has_spikes : bool = false;
 var has_hearts : bool = false;
 var has_gravity : bool = false;
+var has_floorboards : bool = false;
 
 func ready_map() -> void:
 	# ummm just in case...
@@ -1039,6 +1040,10 @@ func ready_map() -> void:
 	if (any_layer_has_this_tile(Tiles.VaultEast)):
 		has_vault = true;
 	if (is_custom):
+		for id in floorboards_ids:
+			if (any_layer_has_this_tile(id)):
+				has_floorboards = true;
+				break;
 		if (any_layer_has_this_tile(Tiles.Lava) or any_layer_has_this_tile(Tiles.LavaFilled)):
 			has_lava = true;
 		if (any_layer_has_this_tile(Tiles.CrateGoal)):
@@ -1061,6 +1066,9 @@ func ready_map() -> void:
 			has_hearts = true;
 		if (any_layer_has_this_tile(Tiles.GravityMod)):
 			has_gravity = true;
+			
+	if (has_floorboards):
+		floorboards_rotation();
 
 	calculate_map_size();
 	make_actors();
@@ -1628,21 +1636,20 @@ is_move: bool = false, can_push: bool = true) -> int:
 		
 		# hole check
 		if ((has_holes or has_lava) and actor.actorname == Actor.Name.StoneBlock and !actor.broken and chrono < Chrono.META_UNDO):
-			var non_air_in_tile_count = 0;
-			for i in range(terrain.size()):
-				var tile = terrain[i];
-				if (tile != -1):
-					non_air_in_tile_count += 1;
 			for i in range(terrain.size()):
 				var tile = terrain[i];
 				if tile == Tiles.Hole or tile == Tiles.Lava:
 					add_hole_sprite(actor, i, tile);
 					set_actor_var(actor, "broken", true, chrono);
 					var dest = Tiles.Floor;
-					if (non_air_in_tile_count > 1):
-						dest = -1;
 					if (tile == Tiles.Lava):
 						dest = Tiles.LavaFilled;
+					# not the bottom layer? no floor
+					elif (i > 0):
+						dest = -1;
+					# about to reveal an actor? no floor
+					elif (has_floorboards and actors_in_tile(actor.pos, false) != actors_in_tile(actor.pos, true)):
+						dest = -1;
 					maybe_change_terrain(actor, actor.pos, i, false, Greenness.Mundane, chrono, dest);
 					break;
 					
@@ -1753,44 +1760,65 @@ func vault_opportunity(actor: Actor, pos: Vector2, dir: Vector2, chrono: int) ->
 		return true;
 	return false;
 
-func actors_in_tile(pos: Vector2) -> Array:
+func actors_in_tile(pos: Vector2, xray: bool = false) -> Array:
 	var result = [];
 	for actor in actors:
-		if actor.pos == pos and actor_tangible(actor):
+		if actor.pos == pos and actor_tangible(actor, xray):
 			result.append(actor);
 	return result;
 
-func actor_tangible(actor : Actor) -> bool:
-	return !actor.broken;
+func actor_tangible(actor : Actor, xray: bool = false) -> bool:
+	if (actor.broken):
+		return false;
+	if (has_floorboards and !xray):
+		var terrain_in_tile = terrain_in_tile(actor.pos, actor, Chrono.MOVE);
+		for layer in range(terrain_in_tile.size()):
+			var terrain = terrain_in_tile[layer];
+			if floorboards_dict.has(terrain):
+				return actor.terrain_layer <= layer;
+	return true;
 
 func terrain_in_tile(pos: Vector2, actor: Actor = null, chrono: int = Chrono.TIMELESS, xray: bool = false) -> Array:
 	var result = [];
 	for layer in terrain_layers:
 		result.append(layer.get_cellv(pos));
+	if (has_floorboards and !xray):
+		var found = false;
+		for i in range(result.size()):
+			if found:
+				result[i] = -99;
+			elif floorboards_dict.has(result[i]):
+				found = true;
 	return result;
+
 
 func chrono_for_maybe_green_actor(actor: Actor, chrono: int) -> int:
 	return chrono;
 	
+func floorboards_rotation() -> void:
+	all_rotation(floorboards_ids);
+	
 func all_rotation(candidates: Array) -> void:
-	pass
-#	var floorboard_counts = {};
-#	for i in range(terrain_layers.size()-1, -1, -1):
-#		var layer = terrain_layers[i];
-#		for id in candidates:
-#			var tiles = layer.get_used_cells_by_id(id);
-#			for tile in tiles:
-#				if floorboard_counts.has(tile):
-#					var count = floorboard_counts[tile] + 1;
-#					floorboard_counts[tile] = count;
-#					layer.set_cellv(tile, id, count % 2 == 1, (count / 2) % 2 == 1, (count / 4) % 2 == 1);
-#				else:
-#					floorboard_counts[tile] = 0;
+	var floorboard_counts = {};
+	for i in range(terrain_layers.size()-1, -1, -1):
+		var layer = terrain_layers[i];
+		for id in candidates:
+			var tiles = layer.get_used_cells_by_id(id);
+			for tile in tiles:
+				if floorboard_counts.has(tile):
+					var count = floorboard_counts[tile] + 1;
+					floorboard_counts[tile] = count;
+					layer.set_cellv(tile, id, count % 2 == 1, (count / 2) % 2 == 1, (count / 4) % 2 == 1);
+				else:
+					floorboard_counts[tile] = 0;
+
+var floorboards_ids = [Tiles.Hole];
+var floorboards_dict = {Tiles.Hole: true};
 
 func set_cellv_maybe_rotation(id: int, tile: Vector2, layer: int) -> void:
-	#if id in floorboards_ids:
-	#	set_cellv_rotation(id, tile, layer, floorboards_ids);
-	#else:
+	if id in floorboards_ids:
+		set_cellv_rotation(id, tile, layer, floorboards_ids);
+	else:
 		terrain_layers[layer].set_cellv(tile, id);
 
 func set_cellv_rotation(id: int, tile: Vector2, layer: int, candidates: Array) -> void:

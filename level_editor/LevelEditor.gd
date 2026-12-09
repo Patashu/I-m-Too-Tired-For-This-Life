@@ -536,7 +536,7 @@ func tooltip_for_tile(tile: int) -> String:
 		Tiles.Potion:
 			text = "Potion: Multipushes into and out of other Actors, except it can't push anything heavier than Consumables. If stepped on by Malas with missing HP: Consume to refill HP."
 		Tiles.Hole:
-			text = "Hole: Solid except to Blocks which mutually destroy each other."
+			text = "Hole: Solid except to Blocks which mutually destroy each other. (Terrain and Actors under a Hole are intangible until it's filled.)"
 		Tiles.CrateGoal:
 			text = "Block Goal: Prevents winning unless a Block is on top."
 		Tiles.OneWayWest:
