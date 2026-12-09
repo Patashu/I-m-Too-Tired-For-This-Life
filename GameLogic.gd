@@ -2040,7 +2040,16 @@ func try_enter(actor: Actor, dir: Vector2, chrono: int, can_push: bool, hypothet
 	var pushables_there = [];
 	for actor_there in actors_there:
 		if actor_there.pushable(actor):
-			pushables_there.push_back(actor_there);
+			# ITTFTL: Only try to push the top thing(s) in a stack.
+			var dont_add : bool = false;
+			for i in range(pushables_there.size() -1, -1, -1):
+				var pushable_there = pushables_there[i];
+				if (pushable_there.layer > actor_there.layer):
+					pushables_there.remove(i);
+				elif (pushable_there.layer < actor_there.layer):
+					dont_add = true;
+			if (!dont_add):
+				pushables_there.push_back(actor_there);
 	
 	if (pushables_there.size() > 0):
 		if (!can_push):
@@ -2843,7 +2852,7 @@ func has_moved_up_this_turn(actor: Actor) -> bool:
 	return false;
 	
 func bottom_up(a, b) -> bool:
-	return a.pos.y > b.pos.y;	
+	return a.pos.y > b.pos.y;
 
 func currently_fast_replay() -> bool:
 	if (!doing_replay):
